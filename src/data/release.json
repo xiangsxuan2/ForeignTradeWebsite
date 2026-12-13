@@ -1,0 +1,22 @@
+{
+  "highlights": [
+    "合规审查：规则检索、逐条核查、改写建议与带来源的报告",
+    "多语言客服：翻译、意图、风控地板与人工接管工单",
+    "运营日报：确定性指标、洞察、今日待办与数字护栏",
+    "员工中心：在职 / 辞职 / 重新入职，数据完整保留",
+    "眼睛浏览器插件（extension\\），需手动加载已解压的扩展程序",
+    "rules\\ 规则语料与 fixtures\\ 演示数据，可直接编辑"
+  ],
+  "tag": "v1.0.0",
+  "downloadUrl": "https://github.com/xiangsxuan2/ForeignTradeWebsite/releases/download/v1.0.0/ForeignTrade-Setup-1.0.0.exe",
+  "version": "1.0.0",
+  "publishedAt": "2026-12-13T09:18:09Z",
+  "sha256": "cc6091c5d4728ff894122a6cd2ff41c1350bd91f60515e88c39acfd0ec27029a",
+  "asset": "ForeignTrade-Setup-1.0.0.exe",
+  "bytes": 35605960,
+  "requirements": [
+    "Windows 10 / 11（64 位）",
+    "不需要管理员权限，装到当前用户目录",
+    "自带 .NET 运行时，无需另装"
+  ]
+}

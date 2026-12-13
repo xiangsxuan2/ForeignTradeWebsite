@@ -15,6 +15,15 @@ const base = (process.env.BASE_PATH ?? '').replace(/\/$/, '');
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const employees = readJson(path.join(src, 'data', 'employees.json'));
 const media = readJson(path.join(src, 'data', 'media.json'));
+const releasePath = path.join(src, 'data', 'release.json');
+const release = fs.existsSync(releasePath) ? readJson(releasePath) : null;
+const releasesUrl = 'https://github.com/xiangsxuan2/ForeignTradeWebsite/releases';
+const downloadUrl = release
+  ? `${releasesUrl}/download/${encodeURIComponent(release.tag)}/${encodeURIComponent(release.asset)}`
+  : releasesUrl;
+const checksumUrl = release
+  ? `${releasesUrl}/download/${encodeURIComponent(release.tag)}/SHA256SUMS.txt`
+  : releasesUrl;
 
 const url = (value) => `${base}${value}`;
 const esc = (value = '') =>
@@ -33,6 +42,43 @@ const fmtDate = (iso) => {
 };
 
 const videoOf = (employeeId) => media.videos.find((video) => video.employee === employeeId) ?? null;
+
+const shortHash = (value) => (value ? `${value.slice(0, 12)}…${value.slice(-8)}` : '—');
+
+function downloadButtons({ primary = '下载 Windows 版', secondary = true } = {}) {
+  if (!release) return '';
+  return `<div class="cta-row">
+    <a class="btn primary" href="${downloadUrl}">${esc(primary)} <span class="btn-meta">${fmtBytes(release.bytes)}</span></a>
+    ${secondary ? `<a class="btn ghost" href="${url('/download/')}">版本与校验</a>` : ''}
+    <span class="dim small">v${esc(release.version)} · ${esc(release.requirements?.[0] ?? 'Windows 10 / 11')}</span>
+  </div>`;
+}
+
+function downloadPanel() {
+  if (!release) {
+    return `<div class="callout"><strong>还没有可下载的安装包。</strong>等第一个 Windows 版本打出来，这里会给出安装包与校验值。</div>`;
+  }
+  const highlights = (release.highlights ?? []).map((item) => `<li>${esc(item)}</li>`).join('');
+  return `<div class="download-panel">
+  <div class="download-main">
+    <img class="download-icon" src="${url('/app-icon.png')}" alt="外贸通图标" width="72" height="72" />
+    <div>
+      <div class="chip-row" style="margin-bottom:10px">
+        <span class="badge ready">v${esc(release.version)}</span>
+        <span class="badge">${esc(release.requirements?.[0] ?? 'Windows 10 / 11')}</span>
+        <span class="badge">${fmtBytes(release.bytes)}</span>
+      </div>
+      <h3 style="margin:0 0 6px">外贸通 · Windows 桌面版</h3>
+      <p class="muted small" style="margin:0">装到当前用户目录，不需要管理员权限；程序自带 .NET 运行时，下载完直接运行。第一次使用填自己的 API Key，或先用回放模式把三条业务线走一遍。</p>
+    </div>
+  </div>
+  <div class="download-side">
+    <a class="btn primary block" href="${downloadUrl}">下载安装包</a>
+    <p class="dim small" style="margin:10px 0 0">SHA-256 <span class="mono">${esc(shortHash(release.sha256))}</span><br /><a href="${checksumUrl}" style="color:var(--accent)">查看完整校验值</a> · <a href="${releasesUrl}" style="color:var(--accent)">全部版本</a></p>
+  </div>
+</div>
+${highlights ? `<ul class="check-list download-highlights">${highlights}</ul>` : ''}`;
+}
 
 function readTranscript(video) {
   if (!video?.captions) return [];
@@ -66,6 +112,7 @@ const layout = ({ title, description, active = '', body }) => `<!doctype html>
       <a href="${url('/')}"${active === 'home' ? ' style="color:var(--fg)"' : ''}>首页</a>
       <a href="${url('/employees/')}"${active === 'employees' ? ' style="color:var(--fg)"' : ''}>员工</a>
       <a href="${url('/changelog')}"${active === 'changelog' ? ' style="color:var(--fg)"' : ''}>更新记录</a>
+      <a class="nav-download" href="${url('/download/')}"${active === 'download' ? ' style="color:var(--fg)"' : ''}>下载</a>
     </nav>
   </div>
 </header>
@@ -74,7 +121,7 @@ ${body}
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <div>外贸通 · AI 工作员工　演示全部由真实界面逐帧录制，不含摆拍</div>
+    <div>外贸通 · AI 工作员工　演示全部由真实界面逐帧录制，不含摆拍　<a href="${url('/download/')}" style="color:var(--accent)">下载 Windows 版</a></div>
     <div>代码 <span class="mono">${esc(media.appCommit)}</span> · 规则语料 ${esc(media.rulesVersion || '—')} · 生成于 ${esc(fmtDate(media.generatedAt))}</div>
   </div>
 </footer>
@@ -177,6 +224,7 @@ function homePage() {
   <span class="eyebrow">AI 工作员工 · 业务一 / 二 / 三 已就绪</span>
   <h1>在后台替你干活的<br />AI 员工</h1>
   <p class="lead">不是等你提问的助手，而是一个会主动检查、按规则干活、把结果交到你手上的员工。每条结论都能追溯到规则原文，每个动作都留痕，最后一步永远由你决定。</p>
+  ${downloadButtons()}
   ${videoBlock(heroVideo, employees.find((employee) => employee.id === heroVideo?.employee) ?? ready[0])}
   <p class="dim small" style="margin-top:14px">上面这条片子不是动画，是真实界面逐帧录下来的：八组核查真实执行、耗时与调用一次不落。</p>
 </section>
@@ -255,6 +303,11 @@ function homePage() {
         .join('\n')}
     </tbody>
   </table>
+</section>
+
+<section class="section wrap" id="download">
+  ${sectionHead('装上就能跑', 'Windows 10 / 11 64 位 · 自带 .NET 运行时 · 不需要管理员权限')}
+  ${downloadPanel()}
 </section>
 
 <section class="section wrap">
@@ -418,6 +471,103 @@ function changelogPage() {
   });
 }
 
+function downloadPage() {
+  if (!release) {
+    return layout({
+      title: '下载 · 外贸通',
+      description: 'Windows 安装包即将发布。',
+      active: 'download',
+      body: `<section class="wrap"><span class="eyebrow">下载</span><h1>安装包还没准备好</h1><p class="lead">等第一个 Windows 版本稳定下来，这里会给出安装包、校验值与安装步骤。</p></section>`,
+    });
+  }
+
+  const requirements = (release.requirements ?? [])
+    .map((item) => `<li>${esc(item)}</li>`)
+    .join('');
+  const highlights = (release.highlights ?? [])
+    .map((item) => `<li>${esc(item)}</li>`)
+    .join('');
+
+  const body = `<section class="wrap">
+  <span class="eyebrow">下载</span>
+  <h1>把外贸通装到 Windows 上</h1>
+  <p class="lead">一个安装包，三个已经闭环的员工，加上员工中心与「眼睛」。装到当前用户目录，不需要管理员权限，也不会往系统目录里塞东西。</p>
+
+  <div class="download-card">
+    <div class="download-head">
+      <img class="download-icon" src="${url('/app-icon.png')}" alt="外贸通图标" width="76" height="76" />
+      <div>
+        <div class="chip-row" style="margin-bottom:8px">
+          <span class="badge ready">最新版本 v${esc(release.version)}</span>
+          <span class="badge">${fmtBytes(release.bytes)}</span>
+          <span class="badge">${esc(fmtDate(release.publishedAt))}</span>
+        </div>
+        <h2 style="margin:0">外贸通 ${esc(release.version)} · Windows 桌面版</h2>
+        <p class="muted small" style="margin:6px 0 0">文件名 <span class="mono">${esc(release.asset)}</span> · 发布在 GitHub Releases</p>
+      </div>
+    </div>
+    <div class="download-actions">
+      <a class="btn primary" href="${downloadUrl}">下载安装包</a>
+      <a class="btn ghost" href="${checksumUrl}">SHA-256 校验文件</a>
+      <a class="btn ghost" href="${releasesUrl}">全部版本</a>
+    </div>
+    <div class="download-checksum">
+      <span class="dim small">SHA-256</span>
+      <code class="mono">${esc(release.sha256)}</code>
+      <span class="dim small">下载后可用 <span class="mono">Get-FileHash .\\${esc(release.asset)} -Algorithm SHA256</span> 核对。</span>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  ${sectionHead('三步开始', '不需要懂命令行，也不用先准备运行环境')}
+  <div class="grid cols-3">
+    <div class="card">
+      <h3>① 运行安装包</h3>
+      <p class="muted small">双击下载的 exe，按向导装到 <span class="mono">%LOCALAPPDATA%\\Programs\\ForeignTrade</span>。想放桌面快捷方式就在附加任务里勾上。卸载走 Windows「应用」列表即可。</p>
+    </div>
+    <div class="card">
+      <h3>② 填自己的 API Key</h3>
+      <p class="muted small">打开「设置」，接口地址与模型名已经填好，只差你的 Key。保存后点「测试连接」。暂时不想配：把运行模式切成 <span class="mono">recorded</span>，用内置回放把完整流程走一遍。</p>
+    </div>
+    <div class="card">
+      <h3>③ 从员工中心开始</h3>
+      <p class="muted small">左侧选合规、客服或运营日报，点页面里的演示按钮载入内置案例；每条结论都能点开看规则原文与来源。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  ${sectionHead('这个版本包含什么', '装完就是官网演示里的那个程序')}
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>随包内容</h3>
+      <ul class="check-list">${highlights}</ul>
+    </div>
+    <div class="card">
+      <h3>运行要求</h3>
+      <ul class="check-list">${requirements}</ul>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <div class="callout">
+    <strong>安装前请知道：</strong>程序没有代码签名证书，Windows SmartScreen 可能提示“未知发布者”，选择“更多信息 → 仍要运行”即可。安装包与官网同源，可用上面的 SHA-256 与发布页上的校验文件核对。<br /><br />
+    功能边界仍然是：不接真实平台上下架 / 账号 API，不自动发送消息、不自动退款赔付，不做图片识别，不做法规责任判定。规则语料是人工整理的小样本。
+  </div>
+  <p class="dim small" style="margin-top:16px">更新记录见 <a href="${url('/changelog')}" style="color:var(--accent)">演示更新记录</a>；版本说明见 <a href="${releasesUrl}" style="color:var(--accent)">GitHub Releases</a>。</p>
+</section>
+${script}`;
+
+  return layout({
+    title: `下载 v${release.version} · 外贸通`,
+    description: `下载外贸通 Windows 桌面版 ${release.version}（${fmtBytes(release.bytes)}）：合规审查、多语言客服、运营日报。`,
+    active: 'download',
+    body,
+  });
+}
+
 function notFoundPage() {
   const body = `<section class="wrap">
   <span class="eyebrow">404</span>
@@ -441,6 +591,7 @@ write('index.html', homePage());
 write('employees/index.html', employeesPage());
 for (const employee of employees) write(`employees/${employee.id}.html`, employeePage(employee));
 write('changelog.html', changelogPage());
+write('download/index.html', downloadPage());
 write('404.html', notFoundPage());
 
 fs.copyFileSync(path.join(src, 'styles.css'), path.join(dist, 'styles.css'));

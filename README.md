@@ -1,8 +1,8 @@
 # ForeignTradeWebsite · 外贸通官网
 
-这个仓库只放**站点本身**：页面生成脚本、样式、两份数据清单，以及要在网页上播放的演示媒体。
+这个仓库只放**站点本身**：页面生成脚本、样式、三份数据清单，以及要在网页上播放的演示媒体与 Windows 安装包。
 
-站点不用框架：`node build.mjs` 读两份 JSON，生成 `dist/`。构建不联网、不需要 npm install。
+站点不用框架：`node build.mjs` 读三份 JSON，生成 `dist/`。构建不联网、不需要 npm install。
 
 ```powershell
 node build.mjs                                # 生成 dist/
@@ -15,7 +15,9 @@ python -m http.server 8123 --directory dist   # 本地预览
 | --- | --- |
 | `src/data/employees.json` | 主仓库的 `showcase/run.ps1`：从产品自己的员工档案（`EmployeeCatalog`）导出 |
 | `src/data/media.json` | 同上：每条演示片的时长、帧数、真实模型调用次数、脚本哈希、源码提交 |
+| `src/data/release.json` | 主仓库的 `packaging/publish-release.ps1`：把安装包传到本仓库的 GitHub Release 后，回写版本、大小、SHA-256 与发布时间 |
 | `public/media/` | 同上：真实界面逐帧录制后编码的 mp4 / webm / 封面 / 字幕 |
+| `public/app-icon.png` | 安装包 / 站点共用的应用图标 |
 
 也就是说：**这个仓库的内容不要手改**，改产品、改演示脚本，然后在主仓库跑一条命令，这里会跟着更新。
 
@@ -23,6 +25,14 @@ python -m http.server 8123 --directory dist   # 本地预览
 # 在主仓库里（默认写入 ../ForeignTradeWebsite）
 showcase\run.ps1
 showcase\run.ps1 -Site ..\ForeignTradeWebsite -Push   # 顺便提交并推送本仓库
+```
+
+Windows 安装包不在 `dist/` 里，走 GitHub Releases（单个文件太大，也方便直接用 `releases/latest/download/...` 做下载地址）：
+
+```powershell
+# 在主仓库里：发布 + 编译安装包 → 上传 Release → 回写 src/data/release.json
+packaging\build-installer.ps1
+packaging\publish-release.ps1 -Version 1.0.0
 ```
 
 ## 页面
@@ -33,6 +43,7 @@ showcase\run.ps1 -Site ..\ForeignTradeWebsite -Push   # 顺便提交并推送本
 | `/employees/` | 全部员工：在岗 3 位 + 规划中 3 位 |
 | `/employees/<id>.html` | 员工简历：名片、引言、演示片、实测数字、能力、交付物、红线、边界、旁白 |
 | `/changelog.html` | 演示更新记录（时间 / 脚本哈希 / 源码提交 / 规则语料版本） |
+| `/download/` | 下载页：最新版本、大小、SHA-256、安装三步、运行要求与随包内容 |
 | `/404.html` | 兜底页 |
 
 ## 部署（GitHub Pages）
