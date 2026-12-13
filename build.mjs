@@ -17,6 +17,17 @@ const employees = readJson(path.join(src, 'data', 'employees.json'));
 const readyCount = employees.filter((employee) => employee.readiness === 'ready').length;
 const plannedCount = employees.length - readyCount;
 const media = readJson(path.join(src, 'data', 'media.json'));
+
+// 产品级真实数字（岗位 / 在岗 / 语言 / 条款）由 showcase 的 export-product 导出。
+// 没有这份文件时降级为只显示员工档案里能算出来的两个数，页面不崩。
+const productPath = path.join(src, 'data', 'product.json');
+const product = fs.existsSync(productPath) ? readJson(productPath) : null;
+const stats = {
+  roles: product?.roleCount ?? employees.length,
+  ready: product?.readyCount ?? readyCount,
+  languages: product?.languageCount ?? null,
+  clauses: product?.clauseCount ?? null,
+};
 const releasePath = path.join(src, 'data', 'release.json');
 const release = fs.existsSync(releasePath) ? readJson(releasePath) : null;
 const releasesUrl = 'https://github.com/xiangsxuan2/ForeignTradeWebsite/releases';
@@ -44,6 +55,9 @@ const fmtDate = (iso) => {
 };
 
 const videoOf = (employeeId) => media.videos.find((video) => video.employee === employeeId) ?? null;
+
+// 总篇：不挂任何员工的团队片（kind: overview）。没有就退回合规那条，首页不会空着。
+const overviewVideo = () => media.videos.find((video) => video.kind === 'overview') ?? null;
 
 const shortHash = (value) => (value ? `${value.slice(0, 12)}…${value.slice(-8)}` : '—');
 
@@ -141,11 +155,11 @@ function avatar(employee, extraClass = '') {
   return `<div class="avatar ${extraClass}" style="background:${esc(employee.accentColor)}">${esc(initials)}</div>`;
 }
 
-function employeeCard(employee) {
+function employeeCard(employee, { play = true } = {}) {
   const video = videoOf(employee.id);
-  const href = url(`/employees/${employee.id}.html`);
   const planned = employee.readiness !== 'ready';
-  return `<a class="employee-card${planned ? ' planned' : ''}" href="${href}">
+  const href = url(`/employees/${employee.id}.html`);
+  const head = `
   ${avatar(employee)}
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
     <h3 style="margin:0">${esc(employee.name)}</h3>
@@ -153,13 +167,37 @@ function employeeCard(employee) {
   </div>
   <p class="muted small" style="margin:6px 0 10px">${esc(employee.role)}</p>
   <p class="small" style="margin:0;color:var(--fg);opacity:.86">${esc(employee.tagline)}</p>
-  <p class="dim small" style="margin:12px 0 0">${esc(employee.businessLabel)}${
-    video ? ` · 演示 ${fmtDuration(video.durationMs)}` : ''
-  }</p>
+  <p class="dim small" style="margin:12px 0 0">${esc(employee.businessLabel)}</p>`;
+
+  // 没有片子（或列表页只要简介）时整张卡是一个链接，避免链接里套按钮。
+  if (!video || !play) {
+    return `<a class="employee-card${planned ? ' planned' : ''}" href="${href}">
+  ${head}
+  ${video ? `<p class="dim small" style="margin:8px 0 0">演示 ${fmtDuration(video.durationMs)}</p>` : ''}
 </a>`;
+  }
+
+  // 有片子：封面就是唯一的播放入口，点了在首页弹层里就地播；简历是另一个链接。
+  return `<article class="employee-card with-video">
+  ${head}
+  <button class="card-play" type="button"
+    data-play-video
+    data-title="${esc(video.title)}"
+    data-duration="${fmtDuration(video.durationMs)}"
+    data-poster="${url(video.poster.path)}"
+    data-mp4="${url(video.mp4.path)}"
+    data-webm="${video.webm ? url(video.webm.path) : ''}"
+    data-captions="${video.captions ? url(video.captions.path) : ''}"
+    data-resume="${href}">
+    <img src="${url(video.poster.path)}" alt="${esc(video.title)}" loading="lazy" />
+    <span class="play-badge" aria-hidden="true">▶</span>
+    <span class="play-label">播放演示 · ${fmtDuration(video.durationMs)}</span>
+  </button>
+  <a class="resume-link" href="${href}">看这位员工的完整简历 →</a>
+</article>`;
 }
 
-function videoBlock(video, employee) {
+function videoBlock(video, employee, anchor = '') {
   if (!video) {
     return `<div class="callout"><strong>规划中。</strong>${esc(employee.launchNote || '这个岗位还没开工，暂时没有演示片')}。已就绪员工的做法是"一个业务跑通再上，不为占位造空壳"。</div>`;
   }
@@ -172,7 +210,7 @@ function videoBlock(video, employee) {
     .filter(Boolean)
     .join('\n      ');
 
-  return `<div class="video-shell" data-showcase-video>
+  return `<div class="video-shell"${anchor ? ` id="${anchor}"` : ''} data-showcase-video>
   <div class="video-frame">
   <video controls muted loop playsinline preload="none" poster="${url(video.poster.path)}">
       ${sources}
@@ -208,6 +246,68 @@ const script = `<script>
     });
     video.addEventListener('ended', () => video.pause());
   });
+
+  const dialog = document.querySelector('[data-video-dialog]');
+  if (!dialog) return;
+
+  const player = dialog.querySelector('video');
+  const caption = dialog.querySelector('[data-dialog-caption]');
+  const resume = dialog.querySelector('[data-dialog-resume]');
+  let lastTrigger = null;
+
+  const close = () => dialog.close();
+  dialog.querySelector('[data-dialog-close]')?.addEventListener('click', close);
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) close();
+  });
+  dialog.addEventListener('close', () => {
+    player.pause();
+    player.removeAttribute('poster');
+    player.innerHTML = '';
+    player.load();
+    lastTrigger?.focus();
+  });
+
+  document.querySelectorAll('[data-play-video]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      // 老浏览器没有 <dialog>：退回简历页的演示锚点，仍然一步到播放器。
+      if (typeof dialog.showModal !== 'function') {
+        location.href = trigger.dataset.resume;
+        return;
+      }
+
+      lastTrigger = trigger;
+      const data = trigger.dataset;
+      player.innerHTML = '';
+
+      if (data.captions) {
+        const track = document.createElement('track');
+        track.kind = 'captions';
+        track.label = '中文字幕';
+        track.srclang = 'zh';
+        track.src = data.captions;
+        track.default = true;
+        player.append(track);
+      }
+      if (data.webm) {
+        const source = document.createElement('source');
+        source.src = data.webm;
+        source.type = 'video/webm';
+        player.append(source);
+      }
+      const mp4 = document.createElement('source');
+      mp4.src = data.mp4;
+      mp4.type = 'video/mp4';
+      player.append(mp4);
+
+      player.poster = data.poster || '';
+      caption.textContent = data.title + ' · ' + data.duration;
+      resume.href = data.resume;
+      dialog.showModal();
+      player.load();
+      player.play().catch(() => {});
+    });
+  });
 })();
 </script>`;
 
@@ -215,55 +315,133 @@ function sectionHead(title, note) {
   return `<div class="section-head"><h2>${title}</h2>${note ? `<p>${note}</p>` : ''}</div>`;
 }
 
+function statTile(value, label, hint) {
+  return `<div class="stat">
+    <div class="value mono">${esc(String(value))}</div>
+    <div class="label">${esc(label)}</div>
+    <div class="hint">${esc(hint)}</div>
+  </div>`;
+}
+
+/** 全局首页顶部的真实数字：岗位 / 在岗 / 语言 / 条款，全部来自产品导出，不手写。 */
+function statRow() {
+  const tiles = [
+    statTile(stats.ready, '位在岗', '今天就有的团队'),
+    statTile(stats.roles, '个岗位', '能力写在档案里'),
+  ];
+  if (stats.languages) tiles.push(statTile(stats.languages, '种语言', '本地识别，不靠模型'));
+  if (stats.clauses) tiles.push(statTile(stats.clauses, '条条款', '每条风险都挂到原文'));
+  return `<div class="hero-stats">${tiles.join('')}</div>`;
+}
+
+/** 首页的就地播放器：点员工卡封面在弹层里播，不跳页、不滚动。 */
+function videoDialog() {
+  return `<dialog class="video-dialog" data-video-dialog aria-label="演示播放">
+  <div class="dialog-inner">
+    <button class="dialog-close" type="button" data-dialog-close aria-label="关闭播放器">✕</button>
+    <video controls playsinline preload="none"></video>
+    <div class="dialog-bar">
+      <span data-dialog-caption></span>
+      <a data-dialog-resume href="#">看完整简历 →</a>
+    </div>
+  </div>
+</dialog>`;
+}
+
 function homePage() {
   const ready = employees.filter((employee) => employee.readiness === 'ready');
   const planned = employees.filter((employee) => employee.readiness !== 'ready');
-  const heroVideo = videoOf('compliance') ?? media.videos[0];
-  const recent = [...media.videos].sort((a, b) => (a.generatedAt < b.generatedAt ? 1 : -1)).slice(0, 3);
+  const overview = overviewVideo();
+  const heroVideo = overview ?? videoOf('compliance') ?? media.videos[0] ?? null;
+  const heroOwner = employees.find((employee) => employee.id === heroVideo?.employee) ?? ready[0];
+  const recent = [...media.videos].sort((a, b) => (a.generatedAt < b.generatedAt ? 1 : -1)).slice(0, 4);
 
   const body = `
-<section class="wrap">
-  <span class="eyebrow">AI 工作员工 · 已就绪 ${readyCount} 位 / 规划中 ${plannedCount} 位</span>
-  <h1>在后台替你干活的<br />AI 员工</h1>
-  <p class="lead">不是等你提问的助手，而是一个会主动检查、按规则干活、把结果交到你手上的员工。每条结论都能追溯到规则原文，每个动作都留痕，最后一步永远由你决定。</p>
+<section class="wrap hero">
+  <span class="eyebrow">AI 员工平台 · 在岗 ${readyCount} 位 / 排队 ${plannedCount} 位</span>
+  <h1>${esc(String(stats.roles))} 个 AI 岗位，<br />${esc(String(stats.ready))} 位今天就能上班</h1>
+  <p class="lead">未来企业不只有传统员工，还有一支随时待命的 AI 员工团队。外贸通把岗位写成档案：选一个岗位、把数据交给它，它就在自己的工作台上把活干完，把依据和留痕留下，最后一步永远由你拍板。</p>
+  ${statRow()}
   ${downloadButtons()}
-  ${videoBlock(heroVideo, employees.find((employee) => employee.id === heroVideo?.employee) ?? ready[0])}
-  <p class="dim small" style="margin-top:14px">上面这条片子不是动画，是真实界面逐帧录下来的：八组核查真实执行、耗时与调用一次不落。</p>
+  ${videoBlock(heroVideo, heroOwner, 'film')}
+  <p class="dim small" style="margin-top:14px">${
+    overview ? `上面是团队总篇 ${fmtDuration(heroVideo.durationMs)}` : '上面是合规员工的演示'
+  }：启动动效 + 三位在岗员工的真实界面 + 九份岗位档案，逐帧录下来，没有动画也没有摆拍。</p>
 </section>
 
 <section class="section wrap">
-  ${sectionHead(`${readyCount} 位员工，各管一件事`, '一个人 = 一个业务：先把真实业务跑通，再谈平台')}
-  <div class="employee-grid">
-    ${ready.map(employeeCard).join('\n')}
+  ${sectionHead('像招聘一样，把岗位组起来', '不是插件商店：每个岗位先写成档案，再决定要不要入职')}
+  <div class="grid cols-3">
+    <div class="card">
+      <h3>① 从人才市场挑岗位</h3>
+      <p class="muted small">${esc(String(stats.roles))} 个岗位都写成档案：职责、能力、交付物、红线、边界。选岗位像招聘，不是挑插件。</p>
+    </div>
+    <div class="card">
+      <h3>② 入职后有自己的工作台</h3>
+      <p class="muted small">合规、客服、运营日报已经到岗。一个工作台只做一件事，每一步都能回放。</p>
+    </div>
+    <div class="card">
+      <h3>③ 结果与留痕留在员工中心</h3>
+      <p class="muted small">每次运行、每条判断、每个你拍板的动作都留痕；辞职、重新入职都不丢历史。</p>
+    </div>
   </div>
-  ${
-    planned.length
-      ? `<div style="margin-top:26px">
-    <div class="section-head"><h3 style="margin:0">排队中的岗位</h3><p>只写清岗位与能力，不提前造空壳入口</p></div>
-    <div class="employee-grid">${planned.map(employeeCard).join('\n')}</div>
-  </div>`
-      : ''
-  }
 </section>
 
+<section class="section wrap" id="team">
+  ${sectionHead(`今天在岗的 ${readyCount} 位`, '每人一条真实界面录制的演示片；点封面就地播放，不跳页')}
+  <div class="employee-grid">${ready.map((employee) => employeeCard(employee)).join('\n')}</div>
+</section>
+
+${
+  planned.length
+    ? `<section class="section wrap">
+  ${sectionHead(`还有 ${plannedCount} 个岗位在排队`, '只写清岗位与能力，不提前造空壳入口')}
+  <div class="employee-grid">${planned.map((employee) => employeeCard(employee)).join('\n')}</div>
+</section>`
+    : ''
+}
+
 <section class="section wrap">
-  ${sectionHead('为什么可以信', '这几条不是宣传语，是代码里的硬约束')}
+  ${sectionHead('所有员工共用一套底座', '换一位员工，换的是岗位档案，不是这一套东西')}
   <div class="grid cols-2">
     <div class="card soft">
-      <h3>引用护栏</h3>
-      <p class="muted small">模型给出的条款必须真的存在于本次送审范围，不存在就丢弃并重试；仍不行就明说没查成，绝不当作通过。</p>
+      <h3>规则语料</h3>
+      <p class="muted small">判断依据只有规则库：平台 × 地区 × 商品类别。条款是人工整理的，引用必须真实存在。${
+        stats.clauses ? `当前语料里有 ${stats.clauses} 条条款。` : '报告会写明本次依据了多少条。'
+      }</p>
     </div>
     <div class="card soft">
-      <h3>条款快照</h3>
-      <p class="muted small">风险落库时把条款原文与来源一起存下来。规则库以后改了，旧报告仍能解释当时依据。</p>
+      <h3>员工中心</h3>
+      <p class="muted small">谁在岗、谁能进哪一页由花名册决定；离职后入口立即消失，重新入职历史还在。</p>
     </div>
     <div class="card soft">
-      <h3>确定性拼装</h3>
-      <p class="muted small">最终描述 = 原文 + 你已采纳的建议，不二次调用模型。拒绝就是原文一字不动。</p>
+      <h3>全程留痕</h3>
+      <p class="muted small">每次运行、每条判断、每个你拍板的动作都可回看；报告能导出，页脚永远标着这版来自哪个提交。</p>
     </div>
     <div class="card soft">
-      <h3>失败不伪装</h3>
-      <p class="muted small">没有密钥、规则缺失、模型输出不合规，都会被明确说明——不产出“看起来通过”的假报告。</p>
+      <h3>眼睛</h3>
+      <p class="muted small">只在你显式授权的站点读页面，不碰 cookie、密码与浏览历史；草稿从不自动发送。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  ${sectionHead('为什么可以信', '每条红线都写在对应员工的档案里，也写进了代码的硬约束')}
+  <div class="grid cols-3">
+    <div class="card soft">
+      <div class="card-owner" style="color:#2DD4BF">合规员工</div>
+      <h3>引用不存在的条款，直接丢弃</h3>
+      <p class="muted small">模型给出的条款必须真的存在于本次送审范围，不存在就丢弃并重试；仍不行就明说没查成，绝不当作通过。风险落库时连条款原文与来源一起存。</p>
+    </div>
+    <div class="card soft">
+      <div class="card-owner" style="color:#60A5FA">客服员工</div>
+      <h3>高风险不自己回</h3>
+      <p class="muted small">退款、破损、赔偿这类单子一律转人工；草稿只填进输入框，从不点发送。只在你显式授权的站点读页面。</p>
+    </div>
+    <div class="card soft">
+      <div class="card-owner" style="color:#F59E0B">运营日报员工</div>
+      <h3>数字对不上就报错</h3>
+      <p class="muted small">模型写的每个数字都必须能追到原始数据或规则阈值，对不上就丢弃该表述并回显告警，不假装算过。</p>
     </div>
   </div>
 </section>
@@ -294,8 +472,10 @@ function homePage() {
       ${recent
         .map((video) => {
           const employee = employees.find((candidate) => candidate.id === video.employee);
+          const name = employee?.name ?? (video.kind === 'overview' ? '团队总篇' : video.employee);
+          const href = employee ? url(`/employees/${employee.id}.html#demo`) : url('/#film');
           return `<tr>
-  <td>${esc(employee?.name ?? video.employee)}</td>
+  <td><a href="${href}" style="color:var(--accent)">${esc(name)}</a></td>
   <td>${esc(video.title)}</td>
   <td class="mono">${fmtDuration(video.durationMs)}</td>
   <td class="mono">${esc(video.appCommit)}</td>
@@ -317,11 +497,12 @@ function homePage() {
     <strong>边界写在这里：</strong>不接真实平台上下架、不做法规责任判定、不做图片识别、不替代你做决定。规则库是人工整理的小样本，报告会写明本次依据了多少条。演示里的商品与客户都是虚构夹具，不含任何真实数据。
   </div>
 </section>
+${videoDialog()}
 ${script}`;
 
   return layout({
-    title: '外贸通 · AI 工作员工',
-    description: '在后台替你干活的 AI 员工：合规审查、多语言客服工单、运营日报。演示由真实界面逐帧录制。',
+    title: '外贸通 · AI 员工平台',
+    description: `${stats.roles} 个 AI 岗位、${stats.ready} 位在岗：合规审查、多语言客服、运营日报。演示由真实界面逐帧录制。`,
     active: 'home',
     body,
   });
@@ -332,7 +513,7 @@ function employeesPage() {
   <span class="eyebrow">员工与人才</span>
   <h1>每位员工，一份简历</h1>
   <p class="lead">岗位、能力、交付物、红线与边界都写在产品自己的员工档案里。官网不另存一份，所以页面与产品永远一致；演示片同理，只给真正能干活的人出。</p>
-  <div class="employee-grid">${employees.map(employeeCard).join('\n')}</div>
+  <div class="employee-grid">${employees.map((employee) => employeeCard(employee, { play: false })).join('\n')}</div>
 </section>
 <section class="section wrap">
   <div class="callout"><strong>为什么有“规划中”：</strong>只写清岗位与能力，不提前造空壳入口。等这个业务真正跑通、有了自己的页面与验收证据，才会从“规划中”变成“在岗”，并补上它的演示片。</div>
@@ -377,7 +558,7 @@ function employeePage(employee) {
   <p class="lead" style="margin-top:18px">${esc(employee.tagline)}</p>
   <blockquote class="quote">“${esc(employee.quote)}”</blockquote>
 
-  ${videoBlock(video, employee)}
+  ${videoBlock(video, employee, 'demo')}
   ${metrics}
 
   <div class="section grid cols-2">
@@ -442,9 +623,11 @@ function changelogPage() {
     .sort((a, b) => (a.generatedAt < b.generatedAt ? 1 : -1))
     .map((video) => {
       const employee = employees.find((candidate) => candidate.id === video.employee);
+      const name = employee?.name ?? (video.kind === 'overview' ? '团队总篇' : video.employee);
+      const href = employee ? url(`/employees/${employee.id}.html#demo`) : url('/#film');
       return `<tr>
   <td class="mono">${esc(fmtDate(video.generatedAt))}</td>
-  <td>${esc(employee?.name ?? video.employee)}</td>
+  <td><a href="${href}" style="color:var(--accent)">${esc(name)}</a></td>
   <td>${esc(video.title)}</td>
   <td class="mono">${fmtDuration(video.durationMs)}</td>
   <td class="mono">${esc(video.storyboardHash)}</td>

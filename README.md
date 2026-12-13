@@ -1,8 +1,8 @@
 # ForeignTradeWebsite · 外贸通官网
 
-这个仓库只放**站点本身**：页面生成脚本、样式、三份数据清单，以及要在网页上播放的演示媒体与 Windows 安装包。
+这个仓库只放**站点本身**：页面生成脚本、样式、四份数据清单，以及要在网页上播放的演示媒体与 Windows 安装包。
 
-站点不用框架：`node build.mjs` 读三份 JSON，生成 `dist/`。构建不联网、不需要 npm install。
+站点不用框架：`node build.mjs` 读四份 JSON，生成 `dist/`。构建不联网、不需要 npm install。
 
 ```powershell
 node build.mjs                                # 生成 dist/
@@ -15,6 +15,7 @@ python -m http.server 8123 --directory dist   # 本地预览
 | --- | --- |
 | `src/data/employees.json` | 主仓库的 `showcase/run.ps1`：从产品自己的员工档案（`EmployeeCatalog`）导出 |
 | `src/data/media.json` | 同上：每条演示片的时长、帧数、真实模型调用次数、脚本哈希、源码提交 |
+| `src/data/product.json` | 同上：官网首页的全局数字——岗位数、在岗数、语言数、条款数与规则语料版本 |
 | `src/data/release.json` | 主仓库的 `packaging/publish-release.ps1`：把安装包传到本仓库的 GitHub Release 后，回写版本、大小、SHA-256 与发布时间 |
 | `public/media/` | 同上：真实界面逐帧录制后编码的 mp4 / webm / 封面 / 字幕 |
 | `public/app-icon.png` | 安装包 / 站点共用的应用图标 |
@@ -39,7 +40,7 @@ packaging\publish-release.ps1 -Version 1.0.0
 
 | 路径 | 内容 |
 | --- | --- |
-| `/` | 产品定位、主演示、三位在岗员工、可信设计、演示怎么来的、最近更新、边界声明 |
+| `/` | 全局介绍：产品主张与真实数字、团队总篇宣传片、怎么组团队、今天在岗的 3 位、9 个排队岗位、共用底座、可信设计、演示怎么来的、最近更新、边界声明 |
 | `/employees/` | 全部员工：在岗 3 位 + 规划中 3 位 |
 | `/employees/<id>.html` | 员工简历：名片、引言、演示片、实测数字、能力、交付物、红线、边界、旁白 |
 | `/changelog.html` | 演示更新记录（时间 / 脚本哈希 / 源码提交 / 规则语料版本） |
@@ -62,6 +63,7 @@ packaging\publish-release.ps1 -Version 1.0.0
 
 - 视频不自动播放：先封面 + 播放按钮，点击才加载（`preload="none"`），首屏不被 3MB 视频拖慢；
   `prefers-reduced-motion` 下没有自动播放与滚动动效。
+- 每位员工只有一个播放入口：首页卡片封面点开在弹层里就地播放，不跳页；简历页的 `#demo` 是给深链用的锚点。
 - 每条演示旁边都标出 `代码 <commit>`、`规则语料 <version>`、`脚本 <hash>`——不吹"最新"，直接给对账凭据。
 - 零外部 CDN、零 webfont 下载（中文走系统字体栈），离线可构建、内网可部署。
 - 媒体文件名带内容哈希（`<id>.<sha8>.mp4`），换了内容就换文件名，不会出现缓存了旧片的尴尬。
