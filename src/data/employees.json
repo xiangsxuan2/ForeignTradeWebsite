@@ -42,7 +42,9 @@
       "不做法规责任判定",
       "图片只做留存，不做识别"
     ],
-    "launchNote": null
+    "launchNote": null,
+    "storyboard": "compliance-review",
+    "hasVideo": true
   },
   {
     "id": "customer-service",
@@ -87,7 +89,9 @@
       "不读 cookie、密码、浏览历史",
       "真实站点适配器仍在小样本阶段"
     ],
-    "launchNote": null
+    "launchNote": null,
+    "storyboard": "customer-service",
+    "hasVideo": true
   },
   {
     "id": "operations",
@@ -129,7 +133,9 @@
       "不做多日趋势库与自定义报表",
       "不自动调价、补货、退款"
     ],
-    "launchNote": null
+    "launchNote": null,
+    "storyboard": "ops-daily",
+    "hasVideo": true
   },
   {
     "id": "procurement",
@@ -172,7 +178,9 @@
       "不签合同",
       "不承诺价格"
     ],
-    "launchNote": "规划中：等业务四立项后开放入职"
+    "launchNote": "规划中：等业务四立项后开放入职",
+    "storyboard": null,
+    "hasVideo": false
   },
   {
     "id": "content",
@@ -217,7 +225,9 @@
       "不刷量",
       "不代替真人出镜"
     ],
-    "launchNote": "规划中：等业务五立项后开放入职"
+    "launchNote": "规划中：等业务五立项后开放入职",
+    "storyboard": null,
+    "hasVideo": false
   },
   {
     "id": "order-tracking",
@@ -261,7 +271,9 @@
       "不改订单状态",
       "不发货"
     ],
-    "launchNote": "规划中：等业务六立项后开放入职"
+    "launchNote": "规划中：等业务六立项后开放入职",
+    "storyboard": null,
+    "hasVideo": false
   },
   {
     "id": "product-selection",
@@ -306,7 +318,9 @@
       "不预测具体销量数字",
       "不代下单、不代谈判"
     ],
-    "launchNote": "规划中：等业务七立项后开放入职"
+    "launchNote": "规划中：等业务七立项后开放入职",
+    "storyboard": null,
+    "hasVideo": false
   },
   {
     "id": "inventory",
@@ -351,7 +365,9 @@
       "不做财务记账与审计",
       "不承诺预测准确率"
     ],
-    "launchNote": "规划中：等业务八立项后开放入职"
+    "launchNote": "规划中：等业务八立项后开放入职",
+    "storyboard": null,
+    "hasVideo": false
   },
   {
     "id": "after-sales",
@@ -397,7 +413,9 @@
       "不代替平台判责",
       "不做法律意见"
     ],
-    "launchNote": "规划中：等业务九立项后开放入职"
+    "launchNote": "规划中：等业务九立项后开放入职",
+    "storyboard": null,
+    "hasVideo": false
   },
   {
     "id": "forex",
@@ -443,7 +461,9 @@
       "不做真实交易执行",
       "不提供投资顾问服务"
     ],
-    "launchNote": "规划中：等业务十立项后开放入职"
+    "launchNote": "规划中：等业务十立项后开放入职",
+    "storyboard": null,
+    "hasVideo": false
   },
   {
     "id": "admin",
@@ -490,7 +510,9 @@
       "不代签、不代批",
       "不做人事决策"
     ],
-    "launchNote": "规划中：等业务十一立项后开放入职"
+    "launchNote": "规划中：等业务十一立项后开放入职",
+    "storyboard": null,
+    "hasVideo": false
   },
   {
     "id": "copy-art",
@@ -537,6 +559,8 @@
       "不生成无授权的模特或品牌素材",
       "不做摄影与真人拍摄"
     ],
-    "launchNote": "规划中：等业务十二立项后开放入职"
+    "launchNote": "规划中：等业务十二立项后开放入职",
+    "storyboard": null,
+    "hasVideo": false
   }
 ]

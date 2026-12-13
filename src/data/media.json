@@ -1,11 +1,12 @@
 {
-  "generatedAt": "2026-12-13T09:08:41.378Z",
-  "appCommit": "5d35c34",
-  "rulesVersion": "2026.1",
+  "generatedAt": "2026-12-13T17:43:40.192Z",
+  "appCommit": "38ca8ca",
+  "rulesVersion": "2026.2",
   "videos": [
     {
       "id": "compliance-review",
       "title": "合规审查：12 项风险，逐条可追溯",
+      "kind": "story",
       "employee": "compliance",
       "width": 1920,
       "height": 1080,
@@ -13,34 +14,35 @@
       "durationMs": 24200,
       "frames": 726,
       "aiCalls": 5,
-      "storyboardHash": "eb633ae278c59774",
-      "appCommit": "5d35c34",
-      "rulesVersion": "2026.1",
-      "generatedAt": "2026-12-13 17:00",
+      "storyboardHash": "2693a52b6d8ff056",
+      "appCommit": "38ca8ca",
+      "rulesVersion": "2026.2",
+      "generatedAt": "2026-12-14 01:23",
       "mp4": {
-        "bytes": 3785442,
-        "sha256": "44d1c7fcf21b079c08c6718797cc070af9d6dd8faa1804fbecbf66465bac8f7f",
-        "path": "/media/compliance-review/compliance-review.44d1c7fc.mp4"
+        "bytes": 4141149,
+        "sha256": "e2cdeb1e981a12853986b1b87c19b4036012c795aa286a55f0ae59a0c42634bf",
+        "path": "/media/compliance-review/compliance-review.e2cdeb1e.mp4"
       },
       "webm": {
-        "bytes": 2890287,
-        "sha256": "79962988c7234755d86e9a2dc78b70e4832714f324d50ab256308da5f71e4a53",
-        "path": "/media/compliance-review/compliance-review.79962988.webm"
+        "bytes": 3121051,
+        "sha256": "46f2d1203da2ac52f7377344b18c852c7a96ba85efce977f8c4a654e2784e988",
+        "path": "/media/compliance-review/compliance-review.46f2d120.webm"
       },
       "poster": {
-        "bytes": 335209,
-        "sha256": "aaf0be7db1ac4e52ceea611b0207581af7cea7fe05d17e4904123234fc80430e",
-        "path": "/media/compliance-review/compliance-review.aaf0be7d.png"
+        "bytes": 366351,
+        "sha256": "cea5f3709bd07c84a4018f19acd0342438f62aabd7356cbf79e833fc4e07ffd2",
+        "path": "/media/compliance-review/compliance-review.cea5f370.png"
       },
       "captions": {
-        "bytes": 907,
-        "sha256": "1bbf644c23e28c0f33ac236d0a20063e609b037f0bc38a9450a3ac19ed78995e",
-        "path": "/media/compliance-review/compliance-review.1bbf644c.vtt"
+        "bytes": 916,
+        "sha256": "f48cda201d00102ba684390dbadaf1cf6bdfadde716236a433c2e4231f75b2ad",
+        "path": "/media/compliance-review/compliance-review.f48cda20.vtt"
       }
     },
     {
       "id": "customer-service",
       "title": "客服工单：多语言进来，风险分级出去",
+      "kind": "story",
       "employee": "customer-service",
       "width": 1920,
       "height": 1080,
@@ -49,23 +51,23 @@
       "frames": 425,
       "aiCalls": 4,
       "storyboardHash": "97efa195c292eefd",
-      "appCommit": "5d35c34",
-      "rulesVersion": "2026.1",
-      "generatedAt": "2026-12-13 17:04",
+      "appCommit": "38ca8ca",
+      "rulesVersion": "2026.2",
+      "generatedAt": "2026-12-14 01:27",
       "mp4": {
-        "bytes": 1496128,
-        "sha256": "7f04ef49021018dd2601e6448cfbd2967b2993b50f6f13f1677fb32de7e61a71",
-        "path": "/media/customer-service/customer-service.7f04ef49.mp4"
+        "bytes": 2132341,
+        "sha256": "1419771866df03449e127dc91555d7e5894a153ebd03ea7dba468df71f96c757",
+        "path": "/media/customer-service/customer-service.14197718.mp4"
       },
       "webm": {
-        "bytes": 1176897,
-        "sha256": "8d974889166c73a20e03435db058b7ffbb94bee1a29a7c15e800894f387e4820",
-        "path": "/media/customer-service/customer-service.8d974889.webm"
+        "bytes": 1723604,
+        "sha256": "6856ddc8f7ba9bc9882a822987b143421bd36fd2ba6e6861058c31dd7e203bcf",
+        "path": "/media/customer-service/customer-service.6856ddc8.webm"
       },
       "poster": {
-        "bytes": 283350,
-        "sha256": "574efa1d3daccd90711f06bda4f4a39f5bd66ea50680bf333c4581e6cd22fd75",
-        "path": "/media/customer-service/customer-service.574efa1d.png"
+        "bytes": 347178,
+        "sha256": "32f07501821413b3faceedaa727e8a8db50a96ed77f9b8d231b25626bdbafb01",
+        "path": "/media/customer-service/customer-service.32f07501.png"
       },
       "captions": {
         "bytes": 512,
@@ -76,6 +78,7 @@
     {
       "id": "ops-daily",
       "title": "运营日报：三个平台的数据收拢成一份能用的日报",
+      "kind": "story",
       "employee": "operations",
       "width": 1920,
       "height": 1080,
@@ -84,28 +87,64 @@
       "frames": 393,
       "aiCalls": 2,
       "storyboardHash": "bc840c10232ac0d4",
-      "appCommit": "5d35c34",
-      "rulesVersion": "2026.1",
-      "generatedAt": "2026-12-13 17:06",
+      "appCommit": "38ca8ca",
+      "rulesVersion": "2026.2",
+      "generatedAt": "2026-12-14 01:30",
       "mp4": {
-        "bytes": 1990062,
-        "sha256": "888c2333df808787dd78239d895af41749b43eeae5dae686a1789cc9b6875d76",
-        "path": "/media/ops-daily/ops-daily.888c2333.mp4"
+        "bytes": 2425633,
+        "sha256": "c0a9ee685e0cfa08665d58563d8c7e8d2df182ace251e273d97707eeef8386c7",
+        "path": "/media/ops-daily/ops-daily.c0a9ee68.mp4"
       },
       "webm": {
-        "bytes": 1499901,
-        "sha256": "f74dae8b3b16eaaea1a427d1d9bb4ff9777aa76ffd3d1967fc25e4e8a9b69911",
-        "path": "/media/ops-daily/ops-daily.f74dae8b.webm"
+        "bytes": 1866955,
+        "sha256": "def06477cf010cfb88937d41765ee20f4a99ce65c477b2a8f6aa15896e1d2d1d",
+        "path": "/media/ops-daily/ops-daily.def06477.webm"
       },
       "poster": {
-        "bytes": 300287,
-        "sha256": "96b8d19cf4cc5282b893092864a9ebfe7e66430b1f3bf9516c36b8a0a9721de2",
-        "path": "/media/ops-daily/ops-daily.96b8d19c.png"
+        "bytes": 337407,
+        "sha256": "40362b273708621cbb61f659bcc060d9fe87830bb0711f4afb5af793cf04ebb2",
+        "path": "/media/ops-daily/ops-daily.40362b27.png"
       },
       "captions": {
         "bytes": 482,
         "sha256": "cc8b6b41712ef7709bbf439015f124a917506a29340f45bf0e9057bcfa23079c",
         "path": "/media/ops-daily/ops-daily.cc8b6b41.vtt"
+      }
+    },
+    {
+      "id": "team-overview",
+      "title": "一个 AI 员工团队：12 个岗位，3 位今天就能上班",
+      "kind": "overview",
+      "employee": "",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "durationMs": 33467,
+      "frames": 1004,
+      "aiCalls": 11,
+      "storyboardHash": "dc6469adced17f22",
+      "appCommit": "38ca8ca",
+      "rulesVersion": "2026.2",
+      "generatedAt": "2026-12-14 01:32",
+      "mp4": {
+        "bytes": 11095356,
+        "sha256": "900a81f94c3a37fdf56150163d0c6f9e7e9e9b3988016bf1dc319ae85568acc8",
+        "path": "/media/team-overview/team-overview.900a81f9.mp4"
+      },
+      "webm": {
+        "bytes": 9199331,
+        "sha256": "7a429480f33fa9b32711e300a99d4f864b7fe9737faba0218a5611c82d1dbe6c",
+        "path": "/media/team-overview/team-overview.7a429480.webm"
+      },
+      "poster": {
+        "bytes": 293854,
+        "sha256": "f02ec25a18a6bae6d82de74d061a47a067198062ccb4e1b746bf64f63151f7af",
+        "path": "/media/team-overview/team-overview.f02ec25a.png"
+      },
+      "captions": {
+        "bytes": 1894,
+        "sha256": "b13c7a618f15f82dada2255faacfa7eadd01816a2887cb9347db293aceac382c",
+        "path": "/media/team-overview/team-overview.b13c7a61.vtt"
       }
     }
   ]
