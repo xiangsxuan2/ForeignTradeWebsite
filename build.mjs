@@ -56,12 +56,12 @@ const fmtDate = (iso) => {
 
 const videoOf = (employeeId) => media.videos.find((video) => video.employee === employeeId) ?? null;
 
-// 总篇：不挂任何员工的团队片（kind: overview）。没有就退回合规那条，首页不会空着。
-const overviewVideo = () => media.videos.find((video) => video.kind === 'overview') ?? null;
-
 // 首页宣传片：程序首页里播的那一支。由 showcase 的 film 步骤用程序自己的绘制代码逐帧渲染，
 // 所以它既不是录屏，也不是另做一套官网素材。
 const filmVideo = () => media.videos.find((video) => video.kind === 'film') ?? null;
+
+// 站上只放宣传片与员工演示；团队总篇（kind: overview）不再发布，旧清单里残留的也不展示。
+const siteVideos = media.videos.filter((video) => video.kind !== 'overview');
 
 const videoOwnerName = (video) =>
   employees.find((candidate) => candidate.id === video.employee)?.name ??
@@ -368,12 +368,11 @@ function videoDialog() {
 function homePage() {
   const ready = employees.filter((employee) => employee.readiness === 'ready');
   const planned = employees.filter((employee) => employee.readiness !== 'ready');
-  const overview = overviewVideo();
   const film = filmVideo();
-  // 首页第一屏先给程序里的那支宣传片；没有它才退回真实界面的团队总篇。
-  const heroVideo = film ?? overview ?? videoOf('compliance') ?? media.videos[0] ?? null;
+  // 首页第一屏给程序里的那支宣传片；没有它就退回合规员工的演示，页面不会空着。
+  const heroVideo = film ?? videoOf('compliance') ?? siteVideos[0] ?? null;
   const heroOwner = employees.find((employee) => employee.id === heroVideo?.employee) ?? ready[0];
-  const recent = [...media.videos].sort((a, b) => (a.generatedAt < b.generatedAt ? 1 : -1)).slice(0, 4);
+  const recent = [...siteVideos].sort((a, b) => (a.generatedAt < b.generatedAt ? 1 : -1)).slice(0, 4);
 
   const body = `
 <section class="wrap hero">
@@ -386,20 +385,9 @@ function homePage() {
   <p class="dim small" style="margin-top:14px">${
     film
       ? `上面这支就是程序首页播放的宣传片 ${fmtDuration(film.durationMs)}：启动动效开场，三位在岗员工、合规 / 客服 / 日报的关键画面，以及 ${stats.roles} 个岗位的岗位墙。画面来自程序里的同一份绘制代码（<span class="mono">BrandFilm.cs</span>），逐帧渲染，不是剪辑，也不是摆拍。`
-      : overview
-        ? `上面是团队总篇 ${fmtDuration(heroVideo.durationMs)}：启动动效 + 三位在岗员工的真实界面 + 岗位档案，逐帧录下来，没有摆拍。`
-        : '上面是合规员工的演示：真实界面逐帧录制，没有摆拍。'
+      : '上面是合规员工的演示：真实界面逐帧录制，没有摆拍。'
   }</p>
 </section>
-
-${
-  film && overview
-    ? `<section class="section wrap" id="overview">
-  ${sectionHead('团队总篇 · 真实界面', '和宣传片不同：这一支无头驱动真实窗口，逐帧录制，每个镜头都是程序本身')}
-  ${videoBlock(overview, null, 'team-overview')}
-</section>`
-    : ''
-}
 
 <section class="section wrap">
   ${sectionHead('像招聘一样，把岗位组起来', '不是插件商店：每个岗位先写成档案，再决定要不要入职')}
@@ -650,7 +638,7 @@ function employeePage(employee) {
 }
 
 function changelogPage() {
-  const rows = [...media.videos]
+  const rows = [...siteVideos]
     .sort((a, b) => (a.generatedAt < b.generatedAt ? 1 : -1))
     .map((video) => {
       const name = videoOwnerName(video);
@@ -675,7 +663,7 @@ function changelogPage() {
     <thead><tr><th>生成于</th><th>员工</th><th>演示</th><th>时长</th><th>脚本哈希</th><th>代码</th><th>规则语料</th></tr></thead>
     <tbody>${rows}</tbody>
   </table>
-  <p class="dim small" style="margin-top:18px">整站由 ${esc(media.videos.length)} 条演示与 ${esc(employees.length)} 份员工档案生成于 ${esc(fmtDate(media.generatedAt))}。</p>
+  <p class="dim small" style="margin-top:18px">整站由 ${esc(siteVideos.length)} 条演示与 ${esc(employees.length)} 份员工档案生成于 ${esc(fmtDate(media.generatedAt))}。</p>
 </section>${script}`;
 
   return layout({

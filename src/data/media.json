@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T18:22:13.647Z",
+  "generatedAt": "2026-12-13T18:34:37.522Z",
   "appCommit": "38ca8ca",
   "rulesVersion": "2026.2",
   "videos": [
@@ -112,43 +112,6 @@
         "bytes": 482,
         "sha256": "cc8b6b41712ef7709bbf439015f124a917506a29340f45bf0e9057bcfa23079c",
         "path": "/media/ops-daily/ops-daily.cc8b6b41.vtt"
-      }
-    },
-    {
-      "id": "team-overview",
-      "title": "一个 AI 员工团队：12 个岗位，3 位今天就能上班",
-      "kind": "overview",
-      "employee": "",
-      "width": 1920,
-      "height": 1080,
-      "fps": 30,
-      "durationMs": 33467,
-      "frames": 1004,
-      "aiCalls": 11,
-      "storyboardHash": "dc6469adced17f22",
-      "storyboard": "showcase/storyboards/team-overview.yaml",
-      "appCommit": "38ca8ca",
-      "rulesVersion": "2026.2",
-      "generatedAt": "2026-12-14 01:32",
-      "mp4": {
-        "bytes": 11095356,
-        "sha256": "900a81f94c3a37fdf56150163d0c6f9e7e9e9b3988016bf1dc319ae85568acc8",
-        "path": "/media/team-overview/team-overview.900a81f9.mp4"
-      },
-      "webm": {
-        "bytes": 9199331,
-        "sha256": "7a429480f33fa9b32711e300a99d4f864b7fe9737faba0218a5611c82d1dbe6c",
-        "path": "/media/team-overview/team-overview.7a429480.webm"
-      },
-      "poster": {
-        "bytes": 293854,
-        "sha256": "f02ec25a18a6bae6d82de74d061a47a067198062ccb4e1b746bf64f63151f7af",
-        "path": "/media/team-overview/team-overview.f02ec25a.png"
-      },
-      "captions": {
-        "bytes": 1894,
-        "sha256": "b13c7a618f15f82dada2255faacfa7eadd01816a2887cb9347db293aceac382c",
-        "path": "/media/team-overview/team-overview.b13c7a61.vtt"
       }
     },
     {
