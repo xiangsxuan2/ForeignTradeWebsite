@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T17:43:40.192Z",
+  "generatedAt": "2026-12-13T18:22:13.647Z",
   "appCommit": "38ca8ca",
   "rulesVersion": "2026.2",
   "videos": [
@@ -15,6 +15,7 @@
       "frames": 726,
       "aiCalls": 5,
       "storyboardHash": "2693a52b6d8ff056",
+      "storyboard": "showcase/storyboards/compliance-review.yaml",
       "appCommit": "38ca8ca",
       "rulesVersion": "2026.2",
       "generatedAt": "2026-12-14 01:23",
@@ -51,6 +52,7 @@
       "frames": 425,
       "aiCalls": 4,
       "storyboardHash": "97efa195c292eefd",
+      "storyboard": "showcase/storyboards/customer-service.yaml",
       "appCommit": "38ca8ca",
       "rulesVersion": "2026.2",
       "generatedAt": "2026-12-14 01:27",
@@ -87,23 +89,24 @@
       "frames": 393,
       "aiCalls": 2,
       "storyboardHash": "bc840c10232ac0d4",
-      "appCommit": "38ca8ca",
+      "storyboard": "showcase/storyboards/ops-daily.yaml",
+      "appCommit": "6dcc037",
       "rulesVersion": "2026.2",
-      "generatedAt": "2026-12-14 01:30",
+      "generatedAt": "2026-12-14 02:18",
       "mp4": {
-        "bytes": 2425633,
-        "sha256": "c0a9ee685e0cfa08665d58563d8c7e8d2df182ace251e273d97707eeef8386c7",
-        "path": "/media/ops-daily/ops-daily.c0a9ee68.mp4"
+        "bytes": 2424735,
+        "sha256": "11878745c8eb8eb0b526e920a26250789096cb0db94bee63c1f846d7bacdfd6c",
+        "path": "/media/ops-daily/ops-daily.11878745.mp4"
       },
       "webm": {
-        "bytes": 1866955,
-        "sha256": "def06477cf010cfb88937d41765ee20f4a99ce65c477b2a8f6aa15896e1d2d1d",
-        "path": "/media/ops-daily/ops-daily.def06477.webm"
+        "bytes": 1867103,
+        "sha256": "0bc0c02a3d46e12166647a8520c6c5a44e5cc90135f7878c0b55eb7d7c9af1a1",
+        "path": "/media/ops-daily/ops-daily.0bc0c02a.webm"
       },
       "poster": {
-        "bytes": 337407,
-        "sha256": "40362b273708621cbb61f659bcc060d9fe87830bb0711f4afb5af793cf04ebb2",
-        "path": "/media/ops-daily/ops-daily.40362b27.png"
+        "bytes": 337448,
+        "sha256": "e451226893fb5d0674b26f94a1c38d5bac540f8c9623c6e7afa92c05537ae0a5",
+        "path": "/media/ops-daily/ops-daily.e4512268.png"
       },
       "captions": {
         "bytes": 482,
@@ -123,6 +126,7 @@
       "frames": 1004,
       "aiCalls": 11,
       "storyboardHash": "dc6469adced17f22",
+      "storyboard": "showcase/storyboards/team-overview.yaml",
       "appCommit": "38ca8ca",
       "rulesVersion": "2026.2",
       "generatedAt": "2026-12-14 01:32",
@@ -145,6 +149,43 @@
         "bytes": 1894,
         "sha256": "b13c7a618f15f82dada2255faacfa7eadd01816a2887cb9347db293aceac382c",
         "path": "/media/team-overview/team-overview.b13c7a61.vtt"
+      }
+    },
+    {
+      "id": "film",
+      "title": "外贸通 · AI 工作员工（宣传片）",
+      "kind": "film",
+      "employee": null,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "durationMs": 33200,
+      "frames": 996,
+      "aiCalls": 0,
+      "storyboardHash": "e8b78e2f84519415",
+      "storyboard": "src/ForeignTrade.Desktop/Visuals/BrandFilm.cs",
+      "appCommit": "6dcc037",
+      "rulesVersion": "2026.2",
+      "generatedAt": "2026-12-14 02:19",
+      "mp4": {
+        "bytes": 4212501,
+        "sha256": "88e2ea20e2c872c8849f494b3f8bbff538c30dd7f7975c7786c475873bcaf46e",
+        "path": "/media/film/film.88e2ea20.mp4"
+      },
+      "webm": {
+        "bytes": 2295027,
+        "sha256": "8d42bac6ef9d08a7026cf73e96bdfb37cbce41c2d808527a60ce922c5023945f",
+        "path": "/media/film/film.8d42bac6.webm"
+      },
+      "poster": {
+        "bytes": 170248,
+        "sha256": "f3cb98068fa7beab62c096a8c8db80a4c47c8276f71e35439b76fa42b7d3caa8",
+        "path": "/media/film/film.f3cb9806.png"
+      },
+      "captions": {
+        "bytes": 608,
+        "sha256": "6539583b016a38bf63e79b6746fd0e8acd1083900579781ceb9e71181dde337f",
+        "path": "/media/film/film.6539583b.vtt"
       }
     }
   ]

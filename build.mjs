@@ -59,6 +59,20 @@ const videoOf = (employeeId) => media.videos.find((video) => video.employee === 
 // 总篇：不挂任何员工的团队片（kind: overview）。没有就退回合规那条，首页不会空着。
 const overviewVideo = () => media.videos.find((video) => video.kind === 'overview') ?? null;
 
+// 首页宣传片：程序首页里播的那一支。由 showcase 的 film 步骤用程序自己的绘制代码逐帧渲染，
+// 所以它既不是录屏，也不是另做一套官网素材。
+const filmVideo = () => media.videos.find((video) => video.kind === 'film') ?? null;
+
+const videoOwnerName = (video) =>
+  employees.find((candidate) => candidate.id === video.employee)?.name ??
+  (video.kind === 'film' ? '宣传片' : video.kind === 'overview' ? '团队总篇' : video.employee || '演示');
+
+const videoHref = (video) => {
+  const employee = employees.find((candidate) => candidate.id === video.employee);
+  if (employee) return url(`/employees/${employee.id}.html#demo`);
+  return url(video.kind === 'film' ? '/#film' : '/#overview');
+};
+
 const shortHash = (value) => (value ? `${value.slice(0, 12)}…${value.slice(-8)}` : '—');
 
 function downloadButtons({ primary = '下载 Windows 版', secondary = true } = {}) {
@@ -137,7 +151,7 @@ ${body}
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <div>外贸通 · AI 工作员工　演示全部由真实界面逐帧录制，不含摆拍　<a href="${url('/download/')}" style="color:var(--accent)">下载 Windows 版</a></div>
+    <div>外贸通 · AI 工作员工　员工演示由真实界面逐帧录制；首页宣传片由程序同一份绘制代码渲染，不含摆拍　<a href="${url('/download/')}" style="color:var(--accent)">下载 Windows 版</a></div>
     <div>代码 <span class="mono">${esc(media.appCommit)}</span> · 规则语料 ${esc(media.rulesVersion || '—')} · 生成于 ${esc(fmtDate(media.generatedAt))}</div>
   </div>
 </footer>
@@ -210,6 +224,9 @@ function videoBlock(video, employee, anchor = '') {
     .filter(Boolean)
     .join('\n      ');
 
+  const isFilm = video.kind === 'film';
+  const playLabel = isFilm ? '播放宣传片' : '播放演示';
+
   return `<div class="video-shell"${anchor ? ` id="${anchor}"` : ''} data-showcase-video>
   <div class="video-frame">
   <video controls muted loop playsinline preload="none" poster="${url(video.poster.path)}">
@@ -219,17 +236,17 @@ function videoBlock(video, employee, anchor = '') {
     <img src="${url(video.poster.path)}" alt="${esc(video.title)}" />
     <button class="video-play" type="button" data-play>
       <span class="ring">▶</span>
-      <span class="label">播放演示 · ${fmtDuration(video.durationMs)}</span>
+      <span class="label">${playLabel} · ${fmtDuration(video.durationMs)}</span>
     </button>
   </div>
   </div>
   <div class="video-meta">
     <span>${esc(video.title)}</span>
     <span>${fmtDuration(video.durationMs)} · ${video.width}×${video.height} · ${video.fps}fps</span>
-    <span>真实模型调用 ${video.aiCalls} 次</span>
+    <span>${isFilm ? '程序同源绘制 · 不是录屏' : `真实模型调用 ${video.aiCalls} 次`}</span>
     <span class="mono">代码 ${esc(video.appCommit)}</span>
     <span>规则语料 ${esc(video.rulesVersion || '—')}</span>
-    <span>脚本 <span class="mono">${esc(video.storyboardHash)}</span></span>
+    <span>${isFilm ? '绘制代码' : '脚本'} <span class="mono">${esc(video.storyboardHash)}</span></span>
   </div>
 </div>`;
 }
@@ -352,7 +369,9 @@ function homePage() {
   const ready = employees.filter((employee) => employee.readiness === 'ready');
   const planned = employees.filter((employee) => employee.readiness !== 'ready');
   const overview = overviewVideo();
-  const heroVideo = overview ?? videoOf('compliance') ?? media.videos[0] ?? null;
+  const film = filmVideo();
+  // 首页第一屏先给程序里的那支宣传片；没有它才退回真实界面的团队总篇。
+  const heroVideo = film ?? overview ?? videoOf('compliance') ?? media.videos[0] ?? null;
   const heroOwner = employees.find((employee) => employee.id === heroVideo?.employee) ?? ready[0];
   const recent = [...media.videos].sort((a, b) => (a.generatedAt < b.generatedAt ? 1 : -1)).slice(0, 4);
 
@@ -365,9 +384,22 @@ function homePage() {
   ${downloadButtons()}
   ${videoBlock(heroVideo, heroOwner, 'film')}
   <p class="dim small" style="margin-top:14px">${
-    overview ? `上面是团队总篇 ${fmtDuration(heroVideo.durationMs)}` : '上面是合规员工的演示'
-  }：启动动效 + 三位在岗员工的真实界面 + 九份岗位档案，逐帧录下来，没有动画也没有摆拍。</p>
+    film
+      ? `上面这支就是程序首页播放的宣传片 ${fmtDuration(film.durationMs)}：启动动效开场，三位在岗员工、合规 / 客服 / 日报的关键画面，以及 ${stats.roles} 个岗位的岗位墙。画面来自程序里的同一份绘制代码（<span class="mono">BrandFilm.cs</span>），逐帧渲染，不是剪辑，也不是摆拍。`
+      : overview
+        ? `上面是团队总篇 ${fmtDuration(heroVideo.durationMs)}：启动动效 + 三位在岗员工的真实界面 + 岗位档案，逐帧录下来，没有摆拍。`
+        : '上面是合规员工的演示：真实界面逐帧录制，没有摆拍。'
+  }</p>
 </section>
+
+${
+  film && overview
+    ? `<section class="section wrap" id="overview">
+  ${sectionHead('团队总篇 · 真实界面', '和宣传片不同：这一支无头驱动真实窗口，逐帧录制，每个镜头都是程序本身')}
+  ${videoBlock(overview, null, 'team-overview')}
+</section>`
+    : ''
+}
 
 <section class="section wrap">
   ${sectionHead('像招聘一样，把岗位组起来', '不是插件商店：每个岗位先写成档案，再决定要不要入职')}
@@ -447,7 +479,7 @@ ${
 </section>
 
 <section class="section wrap">
-  ${sectionHead('演示是怎么来的', '每条片子都由一条命令从真实界面重录，不是人剪的')}
+  ${sectionHead('演示是怎么来的', '员工演示由一条命令从真实界面重录；首页宣传片由同一套流水线渲染程序自己的绘制代码')}
   <div class="grid cols-3">
     <div class="card">
       <h3>① 无头逐帧录制</h3>
@@ -471,9 +503,8 @@ ${
     <tbody>
       ${recent
         .map((video) => {
-          const employee = employees.find((candidate) => candidate.id === video.employee);
-          const name = employee?.name ?? (video.kind === 'overview' ? '团队总篇' : video.employee);
-          const href = employee ? url(`/employees/${employee.id}.html#demo`) : url('/#film');
+          const name = videoOwnerName(video);
+          const href = videoHref(video);
           return `<tr>
   <td><a href="${href}" style="color:var(--accent)">${esc(name)}</a></td>
   <td>${esc(video.title)}</td>
@@ -502,7 +533,7 @@ ${script}`;
 
   return layout({
     title: '外贸通 · AI 员工平台',
-    description: `${stats.roles} 个 AI 岗位、${stats.ready} 位在岗：合规审查、多语言客服、运营日报。演示由真实界面逐帧录制。`,
+    description: `${stats.roles} 个 AI 岗位、${stats.ready} 位在岗：合规审查、多语言客服、运营日报。首页宣传片由程序同源绘制，员工演示由真实界面逐帧录制。`,
     active: 'home',
     body,
   });
@@ -622,9 +653,8 @@ function changelogPage() {
   const rows = [...media.videos]
     .sort((a, b) => (a.generatedAt < b.generatedAt ? 1 : -1))
     .map((video) => {
-      const employee = employees.find((candidate) => candidate.id === video.employee);
-      const name = employee?.name ?? (video.kind === 'overview' ? '团队总篇' : video.employee);
-      const href = employee ? url(`/employees/${employee.id}.html#demo`) : url('/#film');
+      const name = videoOwnerName(video);
+      const href = videoHref(video);
       return `<tr>
   <td class="mono">${esc(fmtDate(video.generatedAt))}</td>
   <td><a href="${href}" style="color:var(--accent)">${esc(name)}</a></td>
