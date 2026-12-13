@@ -1,0 +1,11 @@
+{
+  "name": "foreigntrade-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "外贸通官网：零依赖静态生成，数据来自产品员工档案与真实演示片",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "npx --yes serve dist"
+  }
+}

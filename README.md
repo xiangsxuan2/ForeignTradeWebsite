@@ -1,0 +1,56 @@
+# ForeignTradeWebsite · 外贸通官网
+
+这个仓库只放**站点本身**：页面生成脚本、样式、两份数据清单，以及要在网页上播放的演示媒体。
+
+站点不用框架：`node build.mjs` 读两份 JSON，生成 `dist/`。构建不联网、不需要 npm install。
+
+```powershell
+node build.mjs                                # 生成 dist/
+python -m http.server 8123 --directory dist   # 本地预览
+```
+
+## 站点里的内容从哪来
+
+| 文件 | 由谁产出 |
+| --- | --- |
+| `src/data/employees.json` | 主仓库的 `showcase/run.ps1`：从产品自己的员工档案（`EmployeeCatalog`）导出 |
+| `src/data/media.json` | 同上：每条演示片的时长、帧数、真实模型调用次数、脚本哈希、源码提交 |
+| `public/media/` | 同上：真实界面逐帧录制后编码的 mp4 / webm / 封面 / 字幕 |
+
+也就是说：**这个仓库的内容不要手改**，改产品、改演示脚本，然后在主仓库跑一条命令，这里会跟着更新。
+
+```powershell
+# 在主仓库里（默认写入 ../ForeignTradeWebsite）
+showcase\run.ps1
+showcase\run.ps1 -Site ..\ForeignTradeWebsite -Push   # 顺便提交并推送本仓库
+```
+
+## 页面
+
+| 路径 | 内容 |
+| --- | --- |
+| `/` | 产品定位、主演示、三位在岗员工、可信设计、演示怎么来的、最近更新、边界声明 |
+| `/employees/` | 全部员工：在岗 3 位 + 规划中 3 位 |
+| `/employees/<id>.html` | 员工简历：名片、引言、演示片、实测数字、能力、交付物、红线、边界、旁白 |
+| `/changelog.html` | 演示更新记录（时间 / 脚本哈希 / 源码提交 / 规则语料版本） |
+| `/404.html` | 兜底页 |
+
+## 部署（GitHub Pages）
+
+`.github/workflows/pages.yml` 会在推送到 `main` 时构建并发布 `dist/`。
+
+首次使用需要在仓库 **Settings → Pages → Build and deployment → Source** 里选择 **GitHub Actions**
+（只选一次，之后每次 push 自动生效）。
+
+项目页的访问路径是 `https://<用户名>.github.io/ForeignTradeWebsite/`，所以工作流里构建时带了
+`BASE_PATH=/ForeignTradeWebsite`；如果换成自定义域名或用户主页，把 `BASE_PATH` 改成空字符串即可。
+
+本地构建默认 `BASE_PATH` 为空，直接开 `dist/index.html` 之外用 HTTP 预览即可（`file://` 下绝对路径会失效）。
+
+## 设计约束
+
+- 视频不自动播放：先封面 + 播放按钮，点击才加载（`preload="none"`），首屏不被 3MB 视频拖慢；
+  `prefers-reduced-motion` 下没有自动播放与滚动动效。
+- 每条演示旁边都标出 `代码 <commit>`、`规则语料 <version>`、`脚本 <hash>`——不吹"最新"，直接给对账凭据。
+- 零外部 CDN、零 webfont 下载（中文走系统字体栈），离线可构建、内网可部署。
+- 媒体文件名带内容哈希（`<id>.<sha8>.mp4`），换了内容就换文件名，不会出现缓存了旧片的尴尬。

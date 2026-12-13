@@ -1,0 +1,112 @@
+{
+  "generatedAt": "2026-12-13T09:08:41.378Z",
+  "appCommit": "5d35c34",
+  "rulesVersion": "2026.1",
+  "videos": [
+    {
+      "id": "compliance-review",
+      "title": "合规审查：12 项风险，逐条可追溯",
+      "employee": "compliance",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "durationMs": 24200,
+      "frames": 726,
+      "aiCalls": 5,
+      "storyboardHash": "eb633ae278c59774",
+      "appCommit": "5d35c34",
+      "rulesVersion": "2026.1",
+      "generatedAt": "2026-12-13 17:00",
+      "mp4": {
+        "bytes": 3785442,
+        "sha256": "44d1c7fcf21b079c08c6718797cc070af9d6dd8faa1804fbecbf66465bac8f7f",
+        "path": "/media/compliance-review/compliance-review.44d1c7fc.mp4"
+      },
+      "webm": {
+        "bytes": 2890287,
+        "sha256": "79962988c7234755d86e9a2dc78b70e4832714f324d50ab256308da5f71e4a53",
+        "path": "/media/compliance-review/compliance-review.79962988.webm"
+      },
+      "poster": {
+        "bytes": 335209,
+        "sha256": "aaf0be7db1ac4e52ceea611b0207581af7cea7fe05d17e4904123234fc80430e",
+        "path": "/media/compliance-review/compliance-review.aaf0be7d.png"
+      },
+      "captions": {
+        "bytes": 907,
+        "sha256": "1bbf644c23e28c0f33ac236d0a20063e609b037f0bc38a9450a3ac19ed78995e",
+        "path": "/media/compliance-review/compliance-review.1bbf644c.vtt"
+      }
+    },
+    {
+      "id": "customer-service",
+      "title": "客服工单：多语言进来，风险分级出去",
+      "employee": "customer-service",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "durationMs": 14167,
+      "frames": 425,
+      "aiCalls": 4,
+      "storyboardHash": "97efa195c292eefd",
+      "appCommit": "5d35c34",
+      "rulesVersion": "2026.1",
+      "generatedAt": "2026-12-13 17:04",
+      "mp4": {
+        "bytes": 1496128,
+        "sha256": "7f04ef49021018dd2601e6448cfbd2967b2993b50f6f13f1677fb32de7e61a71",
+        "path": "/media/customer-service/customer-service.7f04ef49.mp4"
+      },
+      "webm": {
+        "bytes": 1176897,
+        "sha256": "8d974889166c73a20e03435db058b7ffbb94bee1a29a7c15e800894f387e4820",
+        "path": "/media/customer-service/customer-service.8d974889.webm"
+      },
+      "poster": {
+        "bytes": 283350,
+        "sha256": "574efa1d3daccd90711f06bda4f4a39f5bd66ea50680bf333c4581e6cd22fd75",
+        "path": "/media/customer-service/customer-service.574efa1d.png"
+      },
+      "captions": {
+        "bytes": 512,
+        "sha256": "3385c9e4f9c7fb41dff78bc42fa8f8a5211388cdbc0c19e0422efa9321c91298",
+        "path": "/media/customer-service/customer-service.3385c9e4.vtt"
+      }
+    },
+    {
+      "id": "ops-daily",
+      "title": "运营日报：三个平台的数据收拢成一份能用的日报",
+      "employee": "operations",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "durationMs": 13100,
+      "frames": 393,
+      "aiCalls": 2,
+      "storyboardHash": "bc840c10232ac0d4",
+      "appCommit": "5d35c34",
+      "rulesVersion": "2026.1",
+      "generatedAt": "2026-12-13 17:06",
+      "mp4": {
+        "bytes": 1990062,
+        "sha256": "888c2333df808787dd78239d895af41749b43eeae5dae686a1789cc9b6875d76",
+        "path": "/media/ops-daily/ops-daily.888c2333.mp4"
+      },
+      "webm": {
+        "bytes": 1499901,
+        "sha256": "f74dae8b3b16eaaea1a427d1d9bb4ff9777aa76ffd3d1967fc25e4e8a9b69911",
+        "path": "/media/ops-daily/ops-daily.f74dae8b.webm"
+      },
+      "poster": {
+        "bytes": 300287,
+        "sha256": "96b8d19cf4cc5282b893092864a9ebfe7e66430b1f3bf9516c36b8a0a9721de2",
+        "path": "/media/ops-daily/ops-daily.96b8d19c.png"
+      },
+      "captions": {
+        "bytes": 482,
+        "sha256": "cc8b6b41712ef7709bbf439015f124a917506a29340f45bf0e9057bcfa23079c",
+        "path": "/media/ops-daily/ops-daily.cc8b6b41.vtt"
+      }
+    }
+  ]
+}
