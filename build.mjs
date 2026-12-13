@@ -14,6 +14,8 @@ const base = (process.env.BASE_PATH ?? '').replace(/\/$/, '');
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const employees = readJson(path.join(src, 'data', 'employees.json'));
+const readyCount = employees.filter((employee) => employee.readiness === 'ready').length;
+const plannedCount = employees.length - readyCount;
 const media = readJson(path.join(src, 'data', 'media.json'));
 const releasePath = path.join(src, 'data', 'release.json');
 const release = fs.existsSync(releasePath) ? readJson(releasePath) : null;
@@ -159,7 +161,7 @@ function employeeCard(employee) {
 
 function videoBlock(video, employee) {
   if (!video) {
-    return `<div class="callout"><strong>规划中。</strong>${esc(employee.launchNote || '这个岗位还没开工，暂时没有演示片。')}已就绪员工的做法是"一个业务跑通再上，不为占位造空壳"。</div>`;
+    return `<div class="callout"><strong>规划中。</strong>${esc(employee.launchNote || '这个岗位还没开工，暂时没有演示片')}。已就绪员工的做法是"一个业务跑通再上，不为占位造空壳"。</div>`;
   }
 
   const sources = [
@@ -221,7 +223,7 @@ function homePage() {
 
   const body = `
 <section class="wrap">
-  <span class="eyebrow">AI 工作员工 · 业务一 / 二 / 三 已就绪</span>
+  <span class="eyebrow">AI 工作员工 · 已就绪 ${readyCount} 位 / 规划中 ${plannedCount} 位</span>
   <h1>在后台替你干活的<br />AI 员工</h1>
   <p class="lead">不是等你提问的助手，而是一个会主动检查、按规则干活、把结果交到你手上的员工。每条结论都能追溯到规则原文，每个动作都留痕，最后一步永远由你决定。</p>
   ${downloadButtons()}
@@ -230,7 +232,7 @@ function homePage() {
 </section>
 
 <section class="section wrap">
-  ${sectionHead('三位员工，各管一件事', '一个人 = 一个业务：先把真实业务跑通，再谈平台')}
+  ${sectionHead(`${readyCount} 位员工，各管一件事`, '一个人 = 一个业务：先把真实业务跑通，再谈平台')}
   <div class="employee-grid">
     ${ready.map(employeeCard).join('\n')}
   </div>
@@ -338,7 +340,7 @@ function employeesPage() {
 
   return layout({
     title: '员工与人才 · 外贸通',
-    description: '六位 AI 员工的岗位、能力与边界：三位在岗，三位规划中。',
+    description: `${employees.length} 位 AI 员工的岗位、能力与边界：${readyCount} 位在岗，${plannedCount} 位规划中。`,
     active: 'employees',
     body,
   });
@@ -422,7 +424,7 @@ function employeePage(employee) {
 
   ${
     planned
-      ? `<div class="section callout"><strong>还没开工。</strong>${esc(employee.launchNote || '')}等这个业务真正跑通、有了自己的页面与验收证据，才会有演示片——我们不拿示意图假装演示。</div>`
+      ? `<div class="section callout"><strong>还没开工。</strong>${esc(employee.launchNote || '这个岗位还在规划中')}。等这个业务真正跑通、有了自己的页面与验收证据，才会有演示片——我们不拿示意图假装演示。</div>`
       : ''
   }
 </section>${script}`;
@@ -491,7 +493,7 @@ function downloadPage() {
   const body = `<section class="wrap">
   <span class="eyebrow">下载</span>
   <h1>把外贸通装到 Windows 上</h1>
-  <p class="lead">一个安装包，三个已经闭环的员工，加上员工中心与「眼睛」。装到当前用户目录，不需要管理员权限，也不会往系统目录里塞东西。</p>
+  <p class="lead">一个安装包，${readyCount} 位已经闭环的员工，加上员工中心与「眼睛」。装到当前用户目录，不需要管理员权限，也不会往系统目录里塞东西。</p>
 
   <div class="download-card">
     <div class="download-head">
