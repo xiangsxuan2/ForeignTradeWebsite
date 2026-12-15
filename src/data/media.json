@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T03:45:20.263Z",
+  "generatedAt": "2026-12-15T06:06:54.921Z",
   "appCommit": "7634fc9",
   "rulesVersion": "2026.2",
   "videos": [
@@ -122,33 +122,33 @@
       "width": 1920,
       "height": 1080,
       "fps": 30,
-      "durationMs": 38800,
-      "frames": 1164,
+      "durationMs": 44400,
+      "frames": 1332,
       "aiCalls": 0,
       "storyboardHash": "213a5e775ee0ff6d",
       "storyboard": "src/ForeignTrade.Desktop/Visuals/BrandFilm.cs",
-      "appCommit": "992745e",
+      "appCommit": "1d0504e",
       "rulesVersion": "2026.2",
-      "generatedAt": "2026-12-15 11:25",
+      "generatedAt": "2026-12-15 14:04",
       "mp4": {
-        "bytes": 4842873,
-        "sha256": "e0618a2a909a952eeb5ec67312f7b4c48b2dbf1919ee4ba6e358e8e09f55f038",
-        "path": "/media/film/film.e0618a2a.mp4"
+        "bytes": 5603565,
+        "sha256": "6847d86c2c818bf0b506e0c747d0d282348b3ad11048f563a7530f1af6966587",
+        "path": "/media/film/film.6847d86c.mp4"
       },
       "webm": {
-        "bytes": 2680975,
-        "sha256": "ad35462239577447163b7b70b86e1d450f5753874d2a399c9401692c24dfcb9b",
-        "path": "/media/film/film.ad354622.webm"
+        "bytes": 3104375,
+        "sha256": "9c9f0bef55fb3b6a36926242d3ce94e617eef3ab3ec1a4f80add95dee2baf24c",
+        "path": "/media/film/film.9c9f0bef.webm"
       },
       "poster": {
-        "bytes": 170139,
-        "sha256": "a5871e9beaaa9ce4f04c41dc2d7b5e0c51464fa27ef37f10c7d1d28c1a35dc71",
-        "path": "/media/film/film.a5871e9b.png"
+        "bytes": 170250,
+        "sha256": "32d7934178e86c979e617fa5ef0aa29275b2eaf2929f5d8bc66b3cb943d326fb",
+        "path": "/media/film/film.32d79341.png"
       },
       "captions": {
-        "bytes": 848,
-        "sha256": "78476566c630706a68cea46b13a9e734f02745112b52228b13b7f1c689fd81e9",
-        "path": "/media/film/film.78476566.vtt"
+        "bytes": 974,
+        "sha256": "28e466b80e1cabaadc3b2cc80cb1efd47327cbb12d6563e8e2cb7fdd26d17785",
+        "path": "/media/film/film.28e466b8.vtt"
       }
     },
     {
@@ -186,6 +186,43 @@
         "bytes": 1154,
         "sha256": "30460efae9131ea1b1a7bd6b1ec8e7ee53c39b344daf72f07d355be1ad3ba395",
         "path": "/media/radar-feed/radar-feed.30460efa.vtt"
+      }
+    },
+    {
+      "id": "forex-brief",
+      "title": "外汇员工：账户余额、应收应付和公开汇率放在一起，算清敞口再给建议",
+      "kind": "story",
+      "employee": "forex",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "durationMs": 14000,
+      "frames": 420,
+      "aiCalls": 1,
+      "storyboardHash": "ff98cddad558ce3d",
+      "storyboard": "showcase/storyboards/forex-brief.yaml",
+      "appCommit": "1d0504e",
+      "rulesVersion": "2026.2",
+      "generatedAt": "2026-12-15 14:03",
+      "mp4": {
+        "bytes": 2693731,
+        "sha256": "b716ce825b3b8fc897d0d4bfbb9d9434a39e7ca6e53ba8747dae0cc41c05a543",
+        "path": "/media/forex-brief/forex-brief.b716ce82.mp4"
+      },
+      "webm": {
+        "bytes": 1936309,
+        "sha256": "8e193434c3f0bf897226218ebf8f89a7d014d5fabf7cdc46d5846a3ec8bdcf94",
+        "path": "/media/forex-brief/forex-brief.8e193434.webm"
+      },
+      "poster": {
+        "bytes": 377739,
+        "sha256": "da424fafabdd35d80462b218489a799fef3a2bb594d9ca92967ee0553fa28a5c",
+        "path": "/media/forex-brief/forex-brief.da424faf.png"
+      },
+      "captions": {
+        "bytes": 734,
+        "sha256": "effe46c618873b399c918215fd46a6eeacfd95f3aa915f7f08ee5d3e50caed5b",
+        "path": "/media/forex-brief/forex-brief.effe46c6.vtt"
       }
     }
   ]

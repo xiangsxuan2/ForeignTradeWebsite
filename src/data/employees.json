@@ -470,8 +470,8 @@
     "name": "外汇员工",
     "shortName": "外汇",
     "role": "外汇走势与结汇专员",
-    "businessLabel": "业务十 · 外汇与结汇（规划中）",
-    "readiness": "planned",
+    "businessLabel": "业务十 · 外汇与结汇",
+    "readiness": "ready",
     "tagline": "每天看一眼汇率走向，该结汇还是换持，我给你有依据的建议。",
     "quote": "汇率没人能算准，但什么时候该锁定、什么时候该等，有依据可讲。",
     "accentColor": "#FACC15",
@@ -509,9 +509,9 @@
       "不做真实交易执行",
       "不提供投资顾问服务"
     ],
-    "launchNote": "规划中：等业务十立项后开放入职",
-    "storyboard": null,
-    "hasVideo": false
+    "launchNote": null,
+    "storyboard": "forex-brief",
+    "hasVideo": true
   },
   {
     "id": "admin",
