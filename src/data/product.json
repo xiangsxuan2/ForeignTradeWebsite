@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-14T02:17:46.3343217+08:00",
-  "appCommit": "6dcc037",
+  "generatedAt": "2026-12-15T11:33:16.0915273+08:00",
+  "appCommit": "7634fc9",
   "rulesVersion": "2026.2",
-  "roleCount": 12,
-  "readyCount": 3,
+  "roleCount": 13,
+  "readyCount": 4,
   "languageCount": 17,
   "clauseCount": 89
 }

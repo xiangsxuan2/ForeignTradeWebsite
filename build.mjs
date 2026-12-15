@@ -14,8 +14,10 @@ const base = (process.env.BASE_PATH ?? '').replace(/\/$/, '');
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const employees = readJson(path.join(src, 'data', 'employees.json'));
-const readyCount = employees.filter((employee) => employee.readiness === 'ready').length;
+const readyEmployees = employees.filter((employee) => employee.readiness === 'ready');
+const readyCount = readyEmployees.length;
 const plannedCount = employees.length - readyCount;
+const readyNames = (sep = '、') => readyEmployees.map((employee) => employee.shortName).join(sep);
 const media = readJson(path.join(src, 'data', 'media.json'));
 
 // 产品级真实数字（岗位 / 在岗 / 语言 / 条款）由 showcase 的 export-product 导出。
@@ -99,7 +101,7 @@ function downloadPanel() {
         <span class="badge">${fmtBytes(release.bytes)}</span>
       </div>
       <h3 style="margin:0 0 6px">外贸通 · Windows 桌面版</h3>
-      <p class="muted small" style="margin:0">装到当前用户目录，不需要管理员权限；程序自带 .NET 运行时，下载完直接运行。第一次使用填自己的 API Key，或先用回放模式把三条业务线走一遍。</p>
+      <p class="muted small" style="margin:0">装到当前用户目录，不需要管理员权限；程序自带 .NET 运行时，下载完直接运行。第一次使用填自己的 API Key，或先用回放模式把四条业务线走一遍。</p>
     </div>
   </div>
   <div class="download-side">
@@ -366,7 +368,7 @@ function videoDialog() {
 }
 
 function homePage() {
-  const ready = employees.filter((employee) => employee.readiness === 'ready');
+  const ready = readyEmployees;
   const planned = employees.filter((employee) => employee.readiness !== 'ready');
   const film = filmVideo();
   // 首页第一屏给程序里的那支宣传片；没有它就退回合规员工的演示，页面不会空着。
@@ -384,7 +386,7 @@ function homePage() {
   ${videoBlock(heroVideo, heroOwner, 'film')}
   <p class="dim small" style="margin-top:14px">${
     film
-      ? `上面这支就是程序首页播放的宣传片 ${fmtDuration(film.durationMs)}：启动动效开场，三位在岗员工、合规 / 客服 / 日报的关键画面，以及 ${stats.roles} 个岗位的岗位墙。画面来自程序里的同一份绘制代码（<span class="mono">BrandFilm.cs</span>），逐帧渲染，不是剪辑，也不是摆拍。`
+      ? `上面这支就是程序首页播放的宣传片 ${fmtDuration(film.durationMs)}：启动动效开场，${readyCount} 位在岗员工、${readyNames(' / ')} 的关键画面，以及 ${stats.roles} 个岗位的岗位墙。画面来自程序里的同一份绘制代码（<span class="mono">BrandFilm.cs</span>），逐帧渲染，不是剪辑，也不是摆拍。`
       : '上面是合规员工的演示：真实界面逐帧录制，没有摆拍。'
   }</p>
 </section>
@@ -398,7 +400,7 @@ function homePage() {
     </div>
     <div class="card">
       <h3>② 入职后有自己的工作台</h3>
-      <p class="muted small">合规、客服、运营日报已经到岗。一个工作台只做一件事，每一步都能回放。</p>
+      <p class="muted small">${readyNames()}已经到岗。一个工作台只做一件事，每一步都能回放。</p>
     </div>
     <div class="card">
       <h3>③ 结果与留痕留在员工中心</h3>
@@ -463,6 +465,11 @@ ${
       <h3>数字对不上就报错</h3>
       <p class="muted small">模型写的每个数字都必须能追到原始数据或规则阈值，对不上就丢弃该表述并回显告警，不假装算过。</p>
     </div>
+    <div class="card soft">
+      <div class="card-owner" style="color:#4ADE80">商业雷达员工</div>
+      <h3>不点击就不联网</h3>
+      <p class="muted small">没有后台定时任务，只有你点「开始本轮扫描」才抓取。每个来源最短一小时一次，失败也占间隔，连续失败自动停用；不绕过验证码、403 或站点限制，不换 IP、不伪装浏览器。</p>
+    </div>
   </div>
 </section>
 
@@ -513,7 +520,7 @@ ${
 
 <section class="section wrap">
   <div class="callout">
-    <strong>边界写在这里：</strong>不接真实平台上下架、不做法规责任判定、不做图片识别、不替代你做决定。规则库是人工整理的小样本，报告会写明本次依据了多少条。演示里的商品与客户都是虚构夹具，不含任何真实数据。
+    <strong>边界写在这里：</strong>不接真实平台上下架、不做法规责任判定、不做图片识别、不替代你做决定。商业雷达只扫公开来源，不替你判断商机，也不自动对外执行。规则库是人工整理的小样本，报告会写明本次依据了多少条。演示里的商品、客户与情报都是虚构夹具，不含任何真实数据。
   </div>
 </section>
 ${videoDialog()}
@@ -521,7 +528,7 @@ ${script}`;
 
   return layout({
     title: '外贸通 · AI 员工平台',
-    description: `${stats.roles} 个 AI 岗位、${stats.ready} 位在岗：合规审查、多语言客服、运营日报。首页宣传片由程序同源绘制，员工演示由真实界面逐帧录制。`,
+    description: `${stats.roles} 个 AI 岗位、${stats.ready} 位在岗：${readyNames()}。首页宣传片由程序同源绘制，员工演示由真实界面逐帧录制。`,
     active: 'home',
     body,
   });
@@ -735,7 +742,7 @@ function downloadPage() {
     </div>
     <div class="card">
       <h3>③ 从员工中心开始</h3>
-      <p class="muted small">左侧选合规、客服或运营日报，点页面里的演示按钮载入内置案例；每条结论都能点开看规则原文与来源。</p>
+      <p class="muted small">左侧选${readyNames()}，点页面里的演示按钮载入内置案例；每条结论都能点开看原文与来源。</p>
     </div>
   </div>
 </section>
@@ -765,7 +772,7 @@ ${script}`;
 
   return layout({
     title: `下载 v${release.version} · 外贸通`,
-    description: `下载外贸通 Windows 桌面版 ${release.version}（${fmtBytes(release.bytes)}）：合规审查、多语言客服、运营日报。`,
+    description: `下载外贸通 Windows 桌面版 ${release.version}（${fmtBytes(release.bytes)}）：${readyNames()}。`,
     active: 'download',
     body,
   });

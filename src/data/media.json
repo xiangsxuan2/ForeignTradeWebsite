@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-13T18:34:37.522Z",
-  "appCommit": "38ca8ca",
+  "generatedAt": "2026-12-15T03:45:20.263Z",
+  "appCommit": "7634fc9",
   "rulesVersion": "2026.2",
   "videos": [
     {
@@ -16,23 +16,23 @@
       "aiCalls": 5,
       "storyboardHash": "2693a52b6d8ff056",
       "storyboard": "showcase/storyboards/compliance-review.yaml",
-      "appCommit": "38ca8ca",
+      "appCommit": "7634fc9",
       "rulesVersion": "2026.2",
-      "generatedAt": "2026-12-14 01:23",
+      "generatedAt": "2026-12-15 11:33",
       "mp4": {
-        "bytes": 4141149,
-        "sha256": "e2cdeb1e981a12853986b1b87c19b4036012c795aa286a55f0ae59a0c42634bf",
-        "path": "/media/compliance-review/compliance-review.e2cdeb1e.mp4"
+        "bytes": 4231413,
+        "sha256": "3501eb2ce0b1982e121dbfb3fbefd612f04e32491f6735ba011b14ee8d7ccd3f",
+        "path": "/media/compliance-review/compliance-review.3501eb2c.mp4"
       },
       "webm": {
-        "bytes": 3121051,
-        "sha256": "46f2d1203da2ac52f7377344b18c852c7a96ba85efce977f8c4a654e2784e988",
-        "path": "/media/compliance-review/compliance-review.46f2d120.webm"
+        "bytes": 3215999,
+        "sha256": "562d0bb2821c9f66b8b614ca800162b4742c86c56c36c75e56b2d00772c6c2ed",
+        "path": "/media/compliance-review/compliance-review.562d0bb2.webm"
       },
       "poster": {
-        "bytes": 366351,
-        "sha256": "cea5f3709bd07c84a4018f19acd0342438f62aabd7356cbf79e833fc4e07ffd2",
-        "path": "/media/compliance-review/compliance-review.cea5f370.png"
+        "bytes": 373413,
+        "sha256": "8afdb87d9000ce0295481674909ba73365c40d4fa559bef8131ca82e66edb61c",
+        "path": "/media/compliance-review/compliance-review.8afdb87d.png"
       },
       "captions": {
         "bytes": 916,
@@ -53,23 +53,23 @@
       "aiCalls": 4,
       "storyboardHash": "97efa195c292eefd",
       "storyboard": "showcase/storyboards/customer-service.yaml",
-      "appCommit": "38ca8ca",
+      "appCommit": "7634fc9",
       "rulesVersion": "2026.2",
-      "generatedAt": "2026-12-14 01:27",
+      "generatedAt": "2026-12-15 11:38",
       "mp4": {
-        "bytes": 2132341,
-        "sha256": "1419771866df03449e127dc91555d7e5894a153ebd03ea7dba468df71f96c757",
-        "path": "/media/customer-service/customer-service.14197718.mp4"
+        "bytes": 2160636,
+        "sha256": "e3008b63e68eb7624eacd0b268367da7c3fab01ccd469e88411ddb46485a1256",
+        "path": "/media/customer-service/customer-service.e3008b63.mp4"
       },
       "webm": {
-        "bytes": 1723604,
-        "sha256": "6856ddc8f7ba9bc9882a822987b143421bd36fd2ba6e6861058c31dd7e203bcf",
-        "path": "/media/customer-service/customer-service.6856ddc8.webm"
+        "bytes": 1758103,
+        "sha256": "e140e3cc4c412c8791e5214c3499590d4f6ff7b612d99ea028add20740ada19a",
+        "path": "/media/customer-service/customer-service.e140e3cc.webm"
       },
       "poster": {
-        "bytes": 347178,
-        "sha256": "32f07501821413b3faceedaa727e8a8db50a96ed77f9b8d231b25626bdbafb01",
-        "path": "/media/customer-service/customer-service.32f07501.png"
+        "bytes": 353949,
+        "sha256": "0c6ea0496db67270768c14ea79c3b6e7695755f2e80198b74e46913aaf129491",
+        "path": "/media/customer-service/customer-service.0c6ea049.png"
       },
       "captions": {
         "bytes": 512,
@@ -90,23 +90,23 @@
       "aiCalls": 2,
       "storyboardHash": "bc840c10232ac0d4",
       "storyboard": "showcase/storyboards/ops-daily.yaml",
-      "appCommit": "6dcc037",
+      "appCommit": "7634fc9",
       "rulesVersion": "2026.2",
-      "generatedAt": "2026-12-14 02:18",
+      "generatedAt": "2026-12-15 11:40",
       "mp4": {
-        "bytes": 2424735,
-        "sha256": "11878745c8eb8eb0b526e920a26250789096cb0db94bee63c1f846d7bacdfd6c",
-        "path": "/media/ops-daily/ops-daily.11878745.mp4"
+        "bytes": 2472714,
+        "sha256": "b15ecce88e14b21a3222d5857e82c904638f420279eeed6181f9580b72234320",
+        "path": "/media/ops-daily/ops-daily.b15ecce8.mp4"
       },
       "webm": {
-        "bytes": 1867103,
-        "sha256": "0bc0c02a3d46e12166647a8520c6c5a44e5cc90135f7878c0b55eb7d7c9af1a1",
-        "path": "/media/ops-daily/ops-daily.0bc0c02a.webm"
+        "bytes": 1908889,
+        "sha256": "e5bd913363dff9cae16d680ed156294a6daa06203a077c811e3dd92eec6d14b6",
+        "path": "/media/ops-daily/ops-daily.e5bd9133.webm"
       },
       "poster": {
-        "bytes": 337448,
-        "sha256": "e451226893fb5d0674b26f94a1c38d5bac540f8c9623c6e7afa92c05537ae0a5",
-        "path": "/media/ops-daily/ops-daily.e4512268.png"
+        "bytes": 346660,
+        "sha256": "9fbb54f74e22512584181324953f40ae1835e0e096c1a3c549212f7e5a591ba4",
+        "path": "/media/ops-daily/ops-daily.9fbb54f7.png"
       },
       "captions": {
         "bytes": 482,
@@ -122,33 +122,70 @@
       "width": 1920,
       "height": 1080,
       "fps": 30,
-      "durationMs": 33200,
-      "frames": 996,
+      "durationMs": 38800,
+      "frames": 1164,
       "aiCalls": 0,
-      "storyboardHash": "e8b78e2f84519415",
+      "storyboardHash": "213a5e775ee0ff6d",
       "storyboard": "src/ForeignTrade.Desktop/Visuals/BrandFilm.cs",
-      "appCommit": "6dcc037",
+      "appCommit": "992745e",
       "rulesVersion": "2026.2",
-      "generatedAt": "2026-12-14 02:19",
+      "generatedAt": "2026-12-15 11:25",
       "mp4": {
-        "bytes": 4212501,
-        "sha256": "88e2ea20e2c872c8849f494b3f8bbff538c30dd7f7975c7786c475873bcaf46e",
-        "path": "/media/film/film.88e2ea20.mp4"
+        "bytes": 4842873,
+        "sha256": "e0618a2a909a952eeb5ec67312f7b4c48b2dbf1919ee4ba6e358e8e09f55f038",
+        "path": "/media/film/film.e0618a2a.mp4"
       },
       "webm": {
-        "bytes": 2295027,
-        "sha256": "8d42bac6ef9d08a7026cf73e96bdfb37cbce41c2d808527a60ce922c5023945f",
-        "path": "/media/film/film.8d42bac6.webm"
+        "bytes": 2680975,
+        "sha256": "ad35462239577447163b7b70b86e1d450f5753874d2a399c9401692c24dfcb9b",
+        "path": "/media/film/film.ad354622.webm"
       },
       "poster": {
-        "bytes": 170248,
-        "sha256": "f3cb98068fa7beab62c096a8c8db80a4c47c8276f71e35439b76fa42b7d3caa8",
-        "path": "/media/film/film.f3cb9806.png"
+        "bytes": 170139,
+        "sha256": "a5871e9beaaa9ce4f04c41dc2d7b5e0c51464fa27ef37f10c7d1d28c1a35dc71",
+        "path": "/media/film/film.a5871e9b.png"
       },
       "captions": {
-        "bytes": 608,
-        "sha256": "6539583b016a38bf63e79b6746fd0e8acd1083900579781ceb9e71181dde337f",
-        "path": "/media/film/film.6539583b.vtt"
+        "bytes": 848,
+        "sha256": "78476566c630706a68cea46b13a9e734f02745112b52228b13b7f1c689fd81e9",
+        "path": "/media/film/film.78476566.vtt"
+      }
+    },
+    {
+      "id": "radar-feed",
+      "title": "商业雷达：手动扫一轮，25 个公开来源按你排的顺序读",
+      "kind": "story",
+      "employee": "radar",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "durationMs": 23400,
+      "frames": 702,
+      "aiCalls": 0,
+      "storyboardHash": "fbffbd0fadc225bb",
+      "storyboard": "showcase/storyboards/radar-feed.yaml",
+      "appCommit": "7634fc9",
+      "rulesVersion": "2026.2",
+      "generatedAt": "2026-12-15 11:42",
+      "mp4": {
+        "bytes": 3996837,
+        "sha256": "845524c506f9d06882a343ddbde02419e085a827637268b57a0bb0b5c01fb551",
+        "path": "/media/radar-feed/radar-feed.845524c5.mp4"
+      },
+      "webm": {
+        "bytes": 2993299,
+        "sha256": "f268ca55a54a36b06594f58857fbb6d0a75dce2b076d0820cebba1ce95a6b439",
+        "path": "/media/radar-feed/radar-feed.f268ca55.webm"
+      },
+      "poster": {
+        "bytes": 546316,
+        "sha256": "c988dba7cba8a1a5a38d2d021014c4b8387be10431839574b3206972d07b4d9e",
+        "path": "/media/radar-feed/radar-feed.c988dba7.png"
+      },
+      "captions": {
+        "bytes": 1154,
+        "sha256": "30460efae9131ea1b1a7bd6b1ec8e7ee53c39b344daf72f07d355be1ad3ba395",
+        "path": "/media/radar-feed/radar-feed.30460efa.vtt"
       }
     }
   ]
