@@ -1,11 +1,12 @@
 # ForeignTradeWebsite · 外贸通官网
 
-这个仓库只放**站点本身**：页面生成脚本、样式、四份数据清单，以及要在网页上播放的演示媒体与 Windows 安装包。
+这个仓库只放**站点本身**：页面生成脚本、样式、六份数据清单，以及要在网页上播放的演示媒体与 Windows 安装包。
 
-站点不用框架：`node build.mjs` 读四份 JSON，生成 `dist/`。构建不联网、不需要 npm install。
+站点不用框架：`node build.mjs` 读取其中五份 JSON（`radar-state.json` 只由流水线维护，构建不读），生成 `dist/`。构建不联网、不需要 npm install。
 
 ```powershell
 node build.mjs                                # 生成 dist/
+node --test                                   # 构建与雷达契约测试（不联网）
 python -m http.server 8123 --directory dist   # 本地预览
 ```
 
@@ -17,6 +18,8 @@ python -m http.server 8123 --directory dist   # 本地预览
 | `src/data/media.json` | 同上：每条演示片的时长、帧数、真实模型调用次数、脚本哈希、源码提交 |
 | `src/data/product.json` | 同上：官网首页的全局数字——岗位数、在岗数、语言数、条款数与规则语料版本 |
 | `src/data/release.json` | 主仓库的 `packaging/publish-release.ps1`：把安装包传到本仓库的 GitHub Release 后，回写版本、大小、SHA-256 与发布时间 |
+| `src/data/radar.json` | 主仓库 `.github/workflows/radar.yml` 每天运行 `ForeignTrade.Radar.Cli` 导出：商业雷达 7 天内条目、来源、类别与标题译文 |
+| `src/data/radar-state.json` | 同上：翻译接口当日用量与上一轮报告；只由流水线维护，站点构建不读取 |
 | `public/media/` | 同上：员工演示（真实界面逐帧录制）与首页宣传片（程序同一份绘制代码渲染）的 mp4 / webm / 封面 / 字幕 |
 | `public/app-icon.png` | 安装包 / 站点共用的应用图标 |
 
@@ -45,7 +48,21 @@ packaging\publish-release.ps1 -Version 1.0.0
 | `/employees/<id>.html` | 员工简历：名片、引言、演示片、实测数字、能力、交付物、红线、边界、旁白 |
 | `/changelog.html` | 演示更新记录（时间 / 脚本哈希 / 源码提交 / 规则语料版本） |
 | `/download/` | 下载页：最新版本、大小、SHA-256、安装三步、运行要求与随包内容 |
+| `/radar/` | 商业雷达总览：按类别分区、类内按时间倒序 |
+| `/radar/<categoryId>/` | 商业雷达分类页 |
+| `/radar/<id>.html` | 雷达条详情：中文标题、原文标题、原文摘要、来源、类别、时间、原文链接、相关条目 |
+| `/feed.xml` | 站点 RSS：只含当前雷达条目 |
+| `/sitemap.xml` | 全站页面 + 当前雷达页（已滚出 7 天的条目不收录） |
 | `/404.html` | 兜底页 |
+
+## 商业雷达
+
+`node build.mjs` 先校验 `src/data/radar.json` 契约（版本、字段、`id`、来源/类别引用、HTTPS 链接、UTC 时间），缺文件或不合法直接失败。官网只渲染，不维护来源、去重、翻译或 7 天裁剪规则。
+
+- 每条显示中文标题（`titleZh` 为 `null` 时显示原文标题并标「未翻译」）、原文摘要、来源、类别、时间与原文链接；详情页有原文标题与相关条目。
+- 每页显示最后更新时间（北京时间）；一段内联 JS 在距 `generatedAt` 超过 24 小时时显示「数据可能未更新」；上一轮 0 个来源成功时静态显示「本轮未抓到新数据」。
+- 详情页带 `NewsArticle` + `BreadcrumbList` JSON-LD；`canonical`、`sitemap.xml`、`feed.xml` 使用站点绝对地址（默认 `https://xiangsxuan2.github.io`，可用 `SITE_URL` 覆盖）。
+- 契约错误会让构建失败，线上保持上一版；构建测试用夹具替换 `radar.json` 后运行，不访问网络。
 
 ## 部署（GitHub Pages）
 
@@ -56,6 +73,7 @@ packaging\publish-release.ps1 -Version 1.0.0
 
 项目页的访问路径是 `https://<用户名>.github.io/ForeignTradeWebsite/`，所以工作流里构建时带了
 `BASE_PATH=/ForeignTradeWebsite`；如果换成自定义域名或用户主页，把 `BASE_PATH` 改成空字符串即可。
+canonical、sitemap、RSS 的绝对地址另由 `SITE_URL` 决定，换域名时一起改。
 
 本地构建默认 `BASE_PATH` 为空，直接开 `dist/index.html` 之外用 HTTP 预览即可（`file://` 下绝对路径会失效）。
 

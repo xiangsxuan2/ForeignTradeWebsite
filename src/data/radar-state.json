@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "dateUtc": "2026-12-15",
+  "updatedAt": "2026-12-15T04:41:27Z",
+  "providers": [
+    {
+      "id": "mymemory",
+      "characters": 69,
+      "requests": 1,
+      "failures": 1,
+      "exhausted": true,
+      "lastError": "\u7FFB\u8BD1\u63A5\u53E3 HTTP 429"
+    },
+    {
+      "id": "google",
+      "characters": 8050,
+      "requests": 100,
+      "failures": 0,
+      "exhausted": false,
+      "lastError": null
+    }
+  ],
+  "lastRound": {
+    "translated": 100,
+    "untranslated": 115,
+    "failed": 0
+  }
+}

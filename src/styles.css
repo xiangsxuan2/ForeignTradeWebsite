@@ -957,3 +957,213 @@ th {
     transition: none;
   }
 }
+
+/* 商业雷达 */
+.radar-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.radar-breadcrumb a {
+  color: var(--muted);
+}
+
+.radar-breadcrumb a:hover {
+  color: var(--fg);
+}
+
+.radar-breadcrumb [aria-current] {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.radar-head {
+  margin-bottom: 28px;
+}
+
+.radar-head h1 {
+  margin: 10px 0 12px;
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.2;
+}
+
+.radar-lead {
+  max-width: 760px;
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.radar-updated {
+  margin: 0;
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.radar-untranslated,
+.radar-original {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.radar-untranslated {
+  color: var(--warning);
+}
+
+.radar-warning {
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.12);
+  color: var(--warning);
+  font-size: 14px;
+}
+
+.radar-stale {
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(251, 113, 133, 0.35);
+  background: rgba(251, 113, 133, 0.12);
+  color: var(--blocking);
+  font-size: 14px;
+}
+
+.radar-section {
+  margin-top: 44px;
+}
+
+.radar-section h2 a {
+  color: var(--fg);
+}
+
+.radar-section h2 a:hover {
+  color: var(--accent);
+}
+
+.radar-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.radar-item {
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.radar-item-title {
+  margin: 0 0 8px;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.radar-item-title a {
+  color: var(--fg);
+}
+
+.radar-item-title a:hover {
+  color: var(--accent);
+}
+
+.radar-summary {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+
+.radar-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.radar-item-meta a {
+  color: var(--accent);
+}
+
+.radar-empty {
+  color: var(--dim);
+  font-size: 14px;
+}
+
+.badge.untranslated {
+  color: var(--warning);
+  border-color: rgba(251, 191, 36, 0.3);
+  background: rgba(251, 191, 36, 0.07);
+  vertical-align: middle;
+}
+
+.radar-article {
+  max-width: 860px;
+}
+
+.radar-summary-full {
+  margin: 0 0 28px;
+  font-size: 17px;
+  line-height: 1.85;
+}
+
+.radar-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 0 0 36px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.radar-facts div {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 10px;
+}
+
+.radar-facts dt {
+  color: var(--dim);
+}
+
+.radar-facts dd {
+  margin: 0;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+.radar-facts a {
+  color: var(--accent);
+}
+
+.radar-related {
+  margin-top: 36px;
+}
+
+.radar-related h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+}
+
+@media (max-width: 640px) {
+  .radar-item {
+    padding: 15px 16px;
+  }
+
+  .radar-item-title {
+    font-size: 16.5px;
+  }
+
+  .radar-facts {
+    grid-template-columns: 1fr;
+  }
+}

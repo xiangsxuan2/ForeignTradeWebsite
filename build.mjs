@@ -11,6 +11,7 @@ const src = path.join(root, 'src');
 const publicDir = path.join(root, 'public');
 const dist = path.join(root, 'dist');
 const base = (process.env.BASE_PATH ?? '').replace(/\/$/, '');
+const siteUrl = (process.env.SITE_URL || 'https://xiangsxuan2.github.io').replace(/\/$/, '');
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const employees = readJson(path.join(src, 'data', 'employees.json'));
@@ -41,8 +42,172 @@ const checksumUrl = release
   : releasesUrl;
 
 const url = (value) => `${base}${value}`;
+const absoluteUrl = (value) => `${siteUrl}${url(value)}`;
 const esc = (value = '') =>
   String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+
+const xmlEsc = (value = '') =>
+  String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[char]));
+
+const clipText = (value = '', max = 160) => {
+  const text = String(value).replace(/\s+/g, ' ').trim();
+  return text.length <= max ? text : `${text.slice(0, max - 1)}…`;
+};
+
+const beijingTime = (iso) => {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const shifted = new Date(date.getTime() + 8 * 60 * 60 * 1000);
+  const pad = (value) => String(value).padStart(2, '0');
+  return `${shifted.getUTCFullYear()}-${pad(shifted.getUTCMonth() + 1)}-${pad(shifted.getUTCDate())} ${pad(shifted.getUTCHours())}:${pad(shifted.getUTCMinutes())}（北京时间）`;
+};
+
+function isUtcTime(value) {
+  return typeof value === 'string' &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(value) &&
+    !Number.isNaN(Date.parse(value));
+}
+
+function isHttpsUrl(value) {
+  if (typeof value !== 'string' || value.length === 0) return false;
+  try {
+    return new URL(value).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+// 商业雷达：官网只读产品仓库导出的 radar.json，不复制来源、去重、翻译或 7 天规则。
+function loadRadar(file) {
+  if (!fs.existsSync(file)) {
+    throw new Error(`缺少 ${path.relative(root, file)}：需要产品仓库先导出雷达数据`);
+  }
+
+  let data;
+  try {
+    data = readJson(file);
+  } catch (error) {
+    throw new Error(`radar.json 不是有效 JSON：${error.message}`);
+  }
+
+  const errors = validateRadar(data);
+  if (errors.length > 0) throw new Error(`radar.json 不符合契约：\n - ${errors.join('\n - ')}`);
+  return data;
+}
+
+function validateRadar(data) {
+  const errors = [];
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return ['根节点必须是对象'];
+
+  if (data.schemaVersion !== 1) errors.push('schemaVersion 必须是 1');
+  if (!isUtcTime(data.generatedAt)) errors.push('generatedAt 必须是 UTC ISO 时间');
+
+  const report = data.scanReport;
+  if (!report || typeof report !== 'object' || Array.isArray(report)) {
+    errors.push('缺少 scanReport');
+  } else {
+    for (const key of ['attempted', 'succeeded', 'failed', 'itemsAdded', 'itemsTotal']) {
+      if (!Number.isInteger(report[key]) || report[key] < 0) errors.push(`scanReport.${key} 必须是非负整数`);
+    }
+    if (Number.isInteger(report.attempted) &&
+        Number.isInteger(report.succeeded) &&
+        Number.isInteger(report.failed) &&
+        report.attempted !== report.succeeded + report.failed) {
+      errors.push('scanReport.attempted 必须等于 succeeded + failed');
+    }
+  }
+
+  const categories = Array.isArray(data.categories) ? data.categories : null;
+  if (!categories || categories.length === 0) errors.push('categories 必须是非空数组');
+  const categoryIds = new Set();
+  for (const [index, category] of (categories ?? []).entries()) {
+    const label = `categories[${index}]`;
+    if (!category || typeof category !== 'object' || Array.isArray(category)) {
+      errors.push(`${label} 必须是对象`);
+      continue;
+    }
+    if (typeof category.id !== 'string' || category.id.trim().length === 0) errors.push(`${label}.id 不能为空`);
+    else if (categoryIds.has(category.id)) errors.push(`${label}.id 重复`);
+    else categoryIds.add(category.id);
+    if (typeof category.name !== 'string' || category.name.trim().length === 0) errors.push(`${label}.name 不能为空`);
+  }
+
+  const sources = new Map();
+  const sourceList = Array.isArray(data.sources) ? data.sources : null;
+  if (!sourceList || sourceList.length === 0) errors.push('sources 必须是非空数组');
+  for (const [index, source] of (sourceList ?? []).entries()) {
+    const label = `sources[${index}]`;
+    if (!source || typeof source !== 'object' || Array.isArray(source)) {
+      errors.push(`${label} 必须是对象`);
+      continue;
+    }
+    if (typeof source.id !== 'string' || source.id.trim().length === 0) errors.push(`${label}.id 不能为空`);
+    else if (sources.has(source.id)) errors.push(`${label}.id 重复`);
+    else sources.set(source.id, source);
+    if (typeof source.name !== 'string' || source.name.trim().length === 0) errors.push(`${label}.name 不能为空`);
+    if (typeof source.categoryId !== 'string' || source.categoryId.trim().length === 0) {
+      errors.push(`${label}.categoryId 不能为空`);
+    } else if (!categoryIds.has(source.categoryId)) {
+      errors.push(`${label}.categoryId 不存在`);
+    }
+    if (!isHttpsUrl(source.siteUrl)) errors.push(`${label}.siteUrl 必须是 HTTPS 地址`);
+  }
+
+  const items = Array.isArray(data.items) ? data.items : null;
+  if (!items) errors.push('items 必须是数组');
+  const itemIds = new Set();
+  for (const [index, item] of (items ?? []).entries()) {
+    const label = `items[${index}]`;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      errors.push(`${label} 必须是对象`);
+      continue;
+    }
+    if (typeof item.id !== 'string' || !/^[0-9a-f]{16}$/.test(item.id)) {
+      errors.push(`${label}.id 必须是 16 位小写十六进制`);
+    } else if (itemIds.has(item.id)) {
+      errors.push(`${label}.id 重复`);
+    } else {
+      itemIds.add(item.id);
+    }
+
+    if (typeof item.sourceId !== 'string' || !sources.has(item.sourceId)) errors.push(`${label}.sourceId 不存在`);
+    if (typeof item.categoryId !== 'string' || !categoryIds.has(item.categoryId)) {
+      errors.push(`${label}.categoryId 不存在`);
+    }
+    const source = sources.get(item.sourceId);
+    if (source && typeof item.categoryId === 'string' && source.categoryId && source.categoryId !== item.categoryId) {
+      errors.push(`${label}.categoryId 与来源不一致`);
+    }
+
+    if (typeof item.title !== 'string' || item.title.trim().length === 0 || item.title.length > 200) {
+      errors.push(`${label}.title 为空或超过 200 字`);
+    }
+    if (item.titleZh !== null && (typeof item.titleZh !== 'string' || item.titleZh.trim().length === 0)) {
+      errors.push(`${label}.titleZh 只能为 null 或非空字符串`);
+    }
+    if (typeof item.summary !== 'string' || item.summary.length > 600) {
+      errors.push(`${label}.summary 必须是字符串且不超过 600 字符`);
+    }
+    if (!isHttpsUrl(item.url)) errors.push(`${label}.url 必须是 HTTPS 地址`);
+    if (item.publishedAt !== null && !isUtcTime(item.publishedAt)) {
+      errors.push(`${label}.publishedAt 必须是 UTC ISO 时间或 null`);
+    }
+    if (!isUtcTime(item.firstSeenAt)) errors.push(`${label}.firstSeenAt 必须是 UTC ISO 时间`);
+  }
+
+  if (report && Number.isInteger(report.itemsTotal) && items && report.itemsTotal !== items.length) {
+    errors.push('scanReport.itemsTotal 与 items 数量不一致');
+  }
+
+  return errors;
+}
+
+const radar = loadRadar(path.join(src, 'data', 'radar.json'));
+const radarSources = new Map(radar.sources.map((source) => [source.id, source]));
+const radarCategories = new Map(radar.categories.map((category) => [category.id, category]));
+const radarItemsByCategory = new Map(
+  radar.categories.map((category) => [category.id, radar.items.filter((item) => item.categoryId === category.id)]),
+);
 
 const fmtDuration = (ms) => {
   const seconds = Math.round(ms / 1000);
@@ -125,7 +290,7 @@ function readTranscript(video) {
     .map((lines) => ({ time: lines[0], text: lines.slice(1).join(' ') }));
 }
 
-const layout = ({ title, description, active = '', body }) => `<!doctype html>
+const layout = ({ title, description, active = '', canonical = '', jsonLd = '', body }) => `<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -134,7 +299,9 @@ const layout = ({ title, description, active = '', body }) => `<!doctype html>
 <meta name="description" content="${esc(description)}" />
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />
+${canonical ? `<link rel="canonical" href="${esc(canonical)}" />` : ''}
 <link rel="stylesheet" href="${url('/styles.css')}" />
+${jsonLd ? `<script type="application/ld+json">${jsonLd}</script>` : ''}
 </head>
 <body>
 <header class="site-header">
@@ -143,6 +310,7 @@ const layout = ({ title, description, active = '', body }) => `<!doctype html>
     <nav class="nav">
       <a href="${url('/')}"${active === 'home' ? ' style="color:var(--fg)"' : ''}>首页</a>
       <a href="${url('/employees/')}"${active === 'employees' ? ' style="color:var(--fg)"' : ''}>员工</a>
+      <a href="${url('/radar/')}"${active === 'radar' ? ' style="color:var(--fg)"' : ''}>商业雷达</a>
       <a href="${url('/changelog')}"${active === 'changelog' ? ' style="color:var(--fg)"' : ''}>更新记录</a>
       <a class="nav-download" href="${url('/download/')}"${active === 'download' ? ' style="color:var(--fg)"' : ''}>下载</a>
     </nav>
@@ -788,6 +956,263 @@ function notFoundPage() {
   return layout({ title: '页面不存在 · 外贸通', description: '404', body });
 }
 
+function radarDisplayTitle(item) {
+  return item.titleZh ?? item.title;
+}
+
+function radarTimeLabel(item) {
+  const time = beijingTime(item.publishedAt ?? item.firstSeenAt);
+  return item.publishedAt ? `发布：${time}` : `首次发现：${time}`;
+}
+
+function radarBreadcrumb(entries) {
+  return `<nav class="radar-breadcrumb" aria-label="面包屑">${entries.map((entry, index) => {
+    if (index === entries.length - 1) return `<span aria-current="page">${esc(entry.name)}</span>`;
+    return `<a href="${url(entry.href)}">${esc(entry.name)}</a><span class="sep">/</span>`;
+  }).join('')}</nav>`;
+}
+
+function radarTimeMeta() {
+  return `<p class="radar-updated">最后更新：<time datetime="${esc(radar.generatedAt)}">${esc(beijingTime(radar.generatedAt))}</time></p>`;
+}
+
+function radarBanners() {
+  const report = radar.scanReport;
+  const allFailed = report.attempted > 0 && report.succeeded === 0;
+  return `${allFailed ? `
+  <div class="radar-warning" role="status">
+    <div class="wrap">本轮未抓到新数据（${report.succeeded}/${report.attempted} 个来源成功），以下内容可能不是最新。</div>
+  </div>` : ''}
+  <div class="radar-stale" id="radar-stale" data-generated-at="${esc(radar.generatedAt)}" hidden>
+    <div class="wrap">数据可能未更新：本页数据生成于 ${esc(beijingTime(radar.generatedAt))}，距今已超过 24 小时。</div>
+  </div>`;
+}
+
+const radarStaleScript = `<script>
+(function () {
+  var banner = document.getElementById('radar-stale');
+  if (!banner) return;
+  var generatedAt = Date.parse(banner.getAttribute('data-generated-at') || '');
+  if (!Number.isNaN(generatedAt) && Date.now() - generatedAt > 24 * 60 * 60 * 1000) banner.hidden = false;
+})();
+</script>`;
+
+function radarPage({ title, description, canonical, jsonLd = '', body }) {
+  return layout({
+    title,
+    description,
+    active: 'radar',
+    canonical,
+    jsonLd,
+    body: `${radarBanners()}${body}${radarStaleScript}`,
+  });
+}
+
+function radarListItem(item, { showSummary = true } = {}) {
+  const source = radarSources.get(item.sourceId);
+  const category = radarCategories.get(item.categoryId);
+  return `<li class="radar-item">
+  <h3 class="radar-item-title"><a href="${url(`/radar/${item.id}.html`)}">${esc(radarDisplayTitle(item))}</a>${item.titleZh === null ? ' <span class="badge untranslated">未翻译</span>' : ''}</h3>
+  ${showSummary && item.summary ? `<p class="radar-summary">${esc(item.summary)}</p>` : ''}
+  <div class="radar-item-meta">
+    <span>来源：${esc(source?.name ?? item.sourceId)}</span>
+    <span>类别：${esc(category?.name ?? item.categoryId)}</span>
+    <span>${esc(radarTimeLabel(item))}</span>
+    <a href="${esc(item.url)}" rel="noopener">原文 ↗</a>
+  </div>
+</li>`;
+}
+
+function radarIndexPage() {
+  const sections = radar.categories.map((category) => {
+    const items = radarItemsByCategory.get(category.id) ?? [];
+    return `<section class="radar-section">
+  <div class="section-head">
+    <h2><a href="${url(`/radar/${category.id}/`)}">${esc(category.name)}</a></h2>
+    <p><a href="${url(`/radar/${category.id}/`)}">${items.length} 条 · 查看分类 →</a></p>
+  </div>
+  ${items.length > 0 ? `<ul class="radar-list">${items.map((item) => radarListItem(item)).join('')}</ul>` : '<p class="radar-empty">近 7 天暂无内容。</p>'}
+</section>`;
+  }).join('\n');
+
+  const body = `<div class="wrap radar-page">
+  ${radarBreadcrumb([{ name: '首页', href: '/' }, { name: '商业雷达' }])}
+  <header class="radar-head">
+    <p class="eyebrow">商业雷达</p>
+    <h1>每天可扫的外贸商情</h1>
+    <p class="radar-lead">每天自动汇总最近 7 天的公开商情，按类别分区，附中文标题、原文摘要、来源与原文链接。</p>
+    ${radarTimeMeta()}
+  </header>
+  ${sections}
+</div>`;
+
+  return radarPage({
+    title: '商业雷达 · 外贸通',
+    description: '外贸通商业雷达：每日自动汇总最近 7 天的外贸公开商情，覆盖采购招标、产品趋势、物流、政策等类别，附中文标题、原文摘要与来源链接。',
+    canonical: absoluteUrl('/radar/'),
+    body,
+  });
+}
+
+function radarCategoryPage(category) {
+  const items = radarItemsByCategory.get(category.id) ?? [];
+  const body = `<div class="wrap radar-page">
+  ${radarBreadcrumb([{ name: '首页', href: '/' }, { name: '商业雷达', href: '/radar/' }, { name: category.name }])}
+  <header class="radar-head">
+    <p class="eyebrow">商业雷达</p>
+    <h1>${esc(category.name)}</h1>
+    <p class="radar-lead">近 7 天的相关公开商情，按时间倒序。</p>
+    ${radarTimeMeta()}
+  </header>
+  ${items.length > 0 ? `<ul class="radar-list">${items.map((item) => radarListItem(item)).join('')}</ul>` : '<p class="radar-empty">近 7 天暂无内容。</p>'}
+</div>`;
+
+  return radarPage({
+    title: `${category.name} · 商业雷达 · 外贸通`,
+    description: `外贸通商业雷达「${category.name}」：近 7 天相关公开商情，每日自动更新。`,
+    canonical: absoluteUrl(`/radar/${category.id}/`),
+    body,
+  });
+}
+
+function radarDetailPage(item) {
+  const source = radarSources.get(item.sourceId);
+  const category = radarCategories.get(item.categoryId);
+  const displayTitle = radarDisplayTitle(item);
+  const canonical = absoluteUrl(`/radar/${item.id}.html`);
+  const related = (radarItemsByCategory.get(item.categoryId) ?? [])
+    .filter((other) => other.id !== item.id)
+    .slice(0, 5);
+  const description = clipText(item.summary || displayTitle, 160);
+  const originalTitle = item.titleZh !== null && item.titleZh !== item.title
+    ? `<p class="radar-original">原文标题：${esc(item.title)}</p>`
+    : '';
+  const relatedBlock = related.length > 0
+    ? `<section class="radar-related"><h2>相关条目</h2><ul class="radar-list">${related.map((other) => radarListItem(other, { showSummary: false })).join('')}</ul></section>`
+    : '';
+
+  const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'NewsArticle',
+        headline: displayTitle,
+        description,
+        datePublished: item.publishedAt ?? item.firstSeenAt,
+        dateModified: radar.generatedAt,
+        mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+        isBasedOn: item.url,
+        inLanguage: 'zh-CN',
+        publisher: { '@type': 'Organization', name: '外贸通' },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: '首页', item: absoluteUrl('/') },
+          { '@type': 'ListItem', position: 2, name: '商业雷达', item: absoluteUrl('/radar/') },
+          { '@type': 'ListItem', position: 3, name: category.name, item: absoluteUrl(`/radar/${category.id}/`) },
+          { '@type': 'ListItem', position: 4, name: displayTitle, item: canonical },
+        ],
+      },
+    ],
+  }).replace(/</g, '\\u003c');
+
+  const body = `<div class="wrap radar-page">
+  ${radarBreadcrumb([
+    { name: '首页', href: '/' },
+    { name: '商业雷达', href: '/radar/' },
+    { name: category.name, href: `/radar/${category.id}/` },
+    { name: displayTitle },
+  ])}
+  <article class="radar-article">
+    <header class="radar-head">
+      <p class="eyebrow">商业雷达</p>
+      <h1>${esc(displayTitle)}</h1>
+      ${item.titleZh === null ? '<p class="radar-untranslated">未翻译：当前显示的是原文标题。</p>' : ''}
+      ${originalTitle}
+      ${radarTimeMeta()}
+    </header>
+    ${item.summary ? `<p class="radar-summary-full">${esc(item.summary)}</p>` : ''}
+    <dl class="radar-facts">
+      <div><dt>来源</dt><dd>${source ? `<a href="${esc(source.siteUrl)}" rel="noopener">${esc(source.name)}</a>` : esc(item.sourceId)}</dd></div>
+      <div><dt>类别</dt><dd><a href="${url(`/radar/${category.id}/`)}">${esc(category.name)}</a></dd></div>
+      <div><dt>时间</dt><dd>${esc(radarTimeLabel(item))}</dd></div>
+      <div><dt>原文</dt><dd><a href="${esc(item.url)}" rel="noopener">查看原文 ↗</a></dd></div>
+    </dl>
+    ${relatedBlock}
+  </article>
+</div>`;
+
+  return radarPage({
+    title: `${displayTitle} · 商业雷达 · 外贸通`,
+    description,
+    canonical,
+    jsonLd,
+    body,
+  });
+}
+
+function sitemapXml() {
+  const entries = [
+    { loc: absoluteUrl('/') },
+    { loc: absoluteUrl('/employees/') },
+    ...employees.map((employee) => ({ loc: absoluteUrl(`/employees/${employee.id}.html`) })),
+    { loc: absoluteUrl('/changelog') },
+    { loc: absoluteUrl('/download/') },
+    { loc: absoluteUrl('/radar/'), lastmod: radar.generatedAt },
+    ...radar.categories.map((category) => ({
+      loc: absoluteUrl(`/radar/${category.id}/`),
+      lastmod: radar.generatedAt,
+    })),
+    ...radar.items.map((item) => ({
+      loc: absoluteUrl(`/radar/${item.id}.html`),
+      lastmod: radar.generatedAt,
+    })),
+  ];
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries.map((entry) => `  <url><loc>${xmlEsc(entry.loc)}</loc>${entry.lastmod ? `<lastmod>${xmlEsc(entry.lastmod)}</lastmod>` : ''}</url>`).join('\n')}
+</urlset>
+`;
+}
+
+function radarFeedXml() {
+  const items = [...radar.items].sort((left, right) =>
+    new Date(right.publishedAt ?? right.firstSeenAt) - new Date(left.publishedAt ?? left.firstSeenAt));
+  const entries = items.map((item) => {
+    const source = radarSources.get(item.sourceId);
+    const link = absoluteUrl(`/radar/${item.id}.html`);
+    const title = `${radarDisplayTitle(item)}${item.titleZh === null ? '（未翻译）' : ''}`;
+    const description = [
+      item.summary,
+      `来源：${source?.name ?? item.sourceId}`,
+      item.publishedAt ? '' : '时间为首次发现时间',
+    ].filter(Boolean).join('\n');
+    return `    <item>
+      <title>${xmlEsc(title)}</title>
+      <link>${xmlEsc(link)}</link>
+      <guid isPermaLink="true">${xmlEsc(link)}</guid>
+      <pubDate>${xmlEsc(new Date(item.publishedAt ?? item.firstSeenAt).toUTCString())}</pubDate>
+      ${source ? `<source url="${xmlEsc(source.siteUrl)}">${xmlEsc(source.name)}</source>` : ''}
+      <description>${xmlEsc(description)}</description>
+    </item>`;
+  }).join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>外贸通 · 商业雷达</title>
+    <link>${xmlEsc(absoluteUrl('/radar/'))}</link>
+    <description>近 7 天外贸公开商情，每日自动更新。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>${xmlEsc(new Date(radar.generatedAt).toUTCString())}</lastBuildDate>
+${entries}
+  </channel>
+</rss>
+`;
+}
+
 function write(relativePath, content) {
   const target = path.join(dist, relativePath);
   fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -803,6 +1228,11 @@ for (const employee of employees) write(`employees/${employee.id}.html`, employe
 write('changelog.html', changelogPage());
 write('download/index.html', downloadPage());
 write('404.html', notFoundPage());
+write('radar/index.html', radarIndexPage());
+for (const category of radar.categories) write(`radar/${category.id}/index.html`, radarCategoryPage(category));
+for (const item of radar.items) write(`radar/${item.id}.html`, radarDetailPage(item));
+write('sitemap.xml', sitemapXml());
+write('feed.xml', radarFeedXml());
 
 fs.copyFileSync(path.join(src, 'styles.css'), path.join(dist, 'styles.css'));
 
@@ -810,4 +1240,4 @@ if (fs.existsSync(publicDir)) {
   fs.cpSync(publicDir, dist, { recursive: true });
 }
 
-console.log(`· 站点生成完成：${employees.length} 位员工 / ${media.videos.length} 条演示 → ${dist}`);
+console.log(`· 站点生成完成：${employees.length} 位员工 / ${media.videos.length} 条演示 / ${radar.items.length} 条雷达资讯 → ${dist}`);
