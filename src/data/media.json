@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-15T06:06:54.921Z",
-  "appCommit": "7634fc9",
+  "generatedAt": "2026-12-15T06:59:51.101Z",
+  "appCommit": "1082481",
   "rulesVersion": "2026.2",
   "videos": [
     {
@@ -16,23 +16,23 @@
       "aiCalls": 5,
       "storyboardHash": "2693a52b6d8ff056",
       "storyboard": "showcase/storyboards/compliance-review.yaml",
-      "appCommit": "7634fc9",
+      "appCommit": "1082481",
       "rulesVersion": "2026.2",
-      "generatedAt": "2026-12-15 11:33",
+      "generatedAt": "2026-12-15 14:46",
       "mp4": {
-        "bytes": 4231413,
-        "sha256": "3501eb2ce0b1982e121dbfb3fbefd612f04e32491f6735ba011b14ee8d7ccd3f",
-        "path": "/media/compliance-review/compliance-review.3501eb2c.mp4"
+        "bytes": 4344822,
+        "sha256": "80915adbefdbb66d6c5b1d5f76533aecc38b13567c72daa321bf24a2c167dbf1",
+        "path": "/media/compliance-review/compliance-review.80915adb.mp4"
       },
       "webm": {
-        "bytes": 3215999,
-        "sha256": "562d0bb2821c9f66b8b614ca800162b4742c86c56c36c75e56b2d00772c6c2ed",
-        "path": "/media/compliance-review/compliance-review.562d0bb2.webm"
+        "bytes": 3301635,
+        "sha256": "16d26897037b667554f11199d1f325eba4e879960021ce17d23f8b5290848846",
+        "path": "/media/compliance-review/compliance-review.16d26897.webm"
       },
       "poster": {
-        "bytes": 373413,
-        "sha256": "8afdb87d9000ce0295481674909ba73365c40d4fa559bef8131ca82e66edb61c",
-        "path": "/media/compliance-review/compliance-review.8afdb87d.png"
+        "bytes": 378403,
+        "sha256": "9230cd22acae863a1c512fe36887aafdb04da9a375395da0a129386e4a112c40",
+        "path": "/media/compliance-review/compliance-review.9230cd22.png"
       },
       "captions": {
         "bytes": 916,
@@ -53,23 +53,23 @@
       "aiCalls": 4,
       "storyboardHash": "97efa195c292eefd",
       "storyboard": "showcase/storyboards/customer-service.yaml",
-      "appCommit": "7634fc9",
+      "appCommit": "1082481",
       "rulesVersion": "2026.2",
-      "generatedAt": "2026-12-15 11:38",
+      "generatedAt": "2026-12-15 14:50",
       "mp4": {
-        "bytes": 2160636,
-        "sha256": "e3008b63e68eb7624eacd0b268367da7c3fab01ccd469e88411ddb46485a1256",
-        "path": "/media/customer-service/customer-service.e3008b63.mp4"
+        "bytes": 2165942,
+        "sha256": "8290373fee8efc5a6d2b5723d45c010cef56b51ca0fd41a24f5bdba221f60217",
+        "path": "/media/customer-service/customer-service.8290373f.mp4"
       },
       "webm": {
-        "bytes": 1758103,
-        "sha256": "e140e3cc4c412c8791e5214c3499590d4f6ff7b612d99ea028add20740ada19a",
-        "path": "/media/customer-service/customer-service.e140e3cc.webm"
+        "bytes": 1780854,
+        "sha256": "acd4f5d81ab2bc1d91505e1d90af27a4d9baef347b460842ee5e9a1b7035c753",
+        "path": "/media/customer-service/customer-service.acd4f5d8.webm"
       },
       "poster": {
-        "bytes": 353949,
-        "sha256": "0c6ea0496db67270768c14ea79c3b6e7695755f2e80198b74e46913aaf129491",
-        "path": "/media/customer-service/customer-service.0c6ea049.png"
+        "bytes": 359594,
+        "sha256": "d4d9acd60809633a02aa1c7ec081e99d3bb172e82946134de1374b51401e8abe",
+        "path": "/media/customer-service/customer-service.d4d9acd6.png"
       },
       "captions": {
         "bytes": 512,
@@ -90,23 +90,23 @@
       "aiCalls": 2,
       "storyboardHash": "bc840c10232ac0d4",
       "storyboard": "showcase/storyboards/ops-daily.yaml",
-      "appCommit": "7634fc9",
+      "appCommit": "1082481",
       "rulesVersion": "2026.2",
-      "generatedAt": "2026-12-15 11:40",
+      "generatedAt": "2026-12-15 14:54",
       "mp4": {
-        "bytes": 2472714,
-        "sha256": "b15ecce88e14b21a3222d5857e82c904638f420279eeed6181f9580b72234320",
-        "path": "/media/ops-daily/ops-daily.b15ecce8.mp4"
+        "bytes": 2517978,
+        "sha256": "f924b2374e08a8b15eb8a16627e877c9956f7c9047250a6c7fce42bc8e95068d",
+        "path": "/media/ops-daily/ops-daily.f924b237.mp4"
       },
       "webm": {
-        "bytes": 1908889,
-        "sha256": "e5bd913363dff9cae16d680ed156294a6daa06203a077c811e3dd92eec6d14b6",
-        "path": "/media/ops-daily/ops-daily.e5bd9133.webm"
+        "bytes": 1939048,
+        "sha256": "0aff8a6b5f91fb27b52aefcf64a948a5894a6857f4f8280089fe3c0479e6f580",
+        "path": "/media/ops-daily/ops-daily.0aff8a6b.webm"
       },
       "poster": {
-        "bytes": 346660,
-        "sha256": "9fbb54f74e22512584181324953f40ae1835e0e096c1a3c549212f7e5a591ba4",
-        "path": "/media/ops-daily/ops-daily.9fbb54f7.png"
+        "bytes": 355322,
+        "sha256": "ce0cf77d548f467735408df9f0a017f26d8e5a821156e250cadb8037abb6faae",
+        "path": "/media/ops-daily/ops-daily.ce0cf77d.png"
       },
       "captions": {
         "bytes": 482,
@@ -125,11 +125,11 @@
       "durationMs": 44400,
       "frames": 1332,
       "aiCalls": 0,
-      "storyboardHash": "213a5e775ee0ff6d",
+      "storyboardHash": "6adfe0d7e3d1db86",
       "storyboard": "src/ForeignTrade.Desktop/Visuals/BrandFilm.cs",
-      "appCommit": "1d0504e",
+      "appCommit": "12193dc",
       "rulesVersion": "2026.2",
-      "generatedAt": "2026-12-15 14:04",
+      "generatedAt": "2026-12-15 14:38",
       "mp4": {
         "bytes": 5603565,
         "sha256": "6847d86c2c818bf0b506e0c747d0d282348b3ad11048f563a7530f1af6966587",
@@ -137,8 +137,8 @@
       },
       "webm": {
         "bytes": 3104375,
-        "sha256": "9c9f0bef55fb3b6a36926242d3ce94e617eef3ab3ec1a4f80add95dee2baf24c",
-        "path": "/media/film/film.9c9f0bef.webm"
+        "sha256": "00bc4bc1ba81752b6b312016e2774f4df0b6e3b1bea85eb1fa6cea9e1aae7595",
+        "path": "/media/film/film.00bc4bc1.webm"
       },
       "poster": {
         "bytes": 170250,
@@ -164,18 +164,18 @@
       "aiCalls": 0,
       "storyboardHash": "fbffbd0fadc225bb",
       "storyboard": "showcase/storyboards/radar-feed.yaml",
-      "appCommit": "7634fc9",
+      "appCommit": "1082481",
       "rulesVersion": "2026.2",
-      "generatedAt": "2026-12-15 11:42",
+      "generatedAt": "2026-12-15 14:56",
       "mp4": {
-        "bytes": 3996837,
-        "sha256": "845524c506f9d06882a343ddbde02419e085a827637268b57a0bb0b5c01fb551",
-        "path": "/media/radar-feed/radar-feed.845524c5.mp4"
+        "bytes": 4050619,
+        "sha256": "6c4eaf147de34944128e519a27e950430ee883a16c1cf1c333d1570cf24a1be4",
+        "path": "/media/radar-feed/radar-feed.6c4eaf14.mp4"
       },
       "webm": {
-        "bytes": 2993299,
-        "sha256": "f268ca55a54a36b06594f58857fbb6d0a75dce2b076d0820cebba1ce95a6b439",
-        "path": "/media/radar-feed/radar-feed.f268ca55.webm"
+        "bytes": 3028680,
+        "sha256": "40bcdeb45559abcda9c72e264e98729512225f4145c1c223d6f8b84d2ca7f0aa",
+        "path": "/media/radar-feed/radar-feed.40bcdeb4.webm"
       },
       "poster": {
         "bytes": 546316,
@@ -201,23 +201,23 @@
       "aiCalls": 1,
       "storyboardHash": "ff98cddad558ce3d",
       "storyboard": "showcase/storyboards/forex-brief.yaml",
-      "appCommit": "1d0504e",
+      "appCommit": "1082481",
       "rulesVersion": "2026.2",
-      "generatedAt": "2026-12-15 14:03",
+      "generatedAt": "2026-12-15 14:52",
       "mp4": {
-        "bytes": 2693731,
-        "sha256": "b716ce825b3b8fc897d0d4bfbb9d9434a39e7ca6e53ba8747dae0cc41c05a543",
-        "path": "/media/forex-brief/forex-brief.b716ce82.mp4"
+        "bytes": 2694549,
+        "sha256": "a8e1d8c9964a310ba55678d0055b2e4367ca4438ff86b6ad3c1204a51a0d663a",
+        "path": "/media/forex-brief/forex-brief.a8e1d8c9.mp4"
       },
       "webm": {
-        "bytes": 1936309,
-        "sha256": "8e193434c3f0bf897226218ebf8f89a7d014d5fabf7cdc46d5846a3ec8bdcf94",
-        "path": "/media/forex-brief/forex-brief.8e193434.webm"
+        "bytes": 1935680,
+        "sha256": "bc853a95835e5ad48a49746082e6904cab7d43e47c4c98f4a585e2d20f151f73",
+        "path": "/media/forex-brief/forex-brief.bc853a95.webm"
       },
       "poster": {
-        "bytes": 377739,
-        "sha256": "da424fafabdd35d80462b218489a799fef3a2bb594d9ca92967ee0553fa28a5c",
-        "path": "/media/forex-brief/forex-brief.da424faf.png"
+        "bytes": 377701,
+        "sha256": "0e11e0064daf93066123c44c2772c196c48297ab5feaad5977152cc3daa2ab3b",
+        "path": "/media/forex-brief/forex-brief.0e11e006.png"
       },
       "captions": {
         "bytes": 734,

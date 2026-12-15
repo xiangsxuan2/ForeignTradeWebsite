@@ -1,19 +1,18 @@
 {
-    "downloadUrl":  "https://github.com/xiangsxuan2/ForeignTradeWebsite/releases/download/v1.2.0/ForeignTrade-Setup-1.2.0.exe",
-    "version":  "1.2.0",
-    "tag":  "v1.2.0",
-    "publishedAt":  "2026-12-15T03:57:42Z",
-    "sha256":  "63fa76652e986b54fff0612b8bcf4e3c1906e002dfd924a6d1cf0c8db75d8019",
+    "downloadUrl":  "https://github.com/xiangsxuan2/ForeignTradeWebsite/releases/download/v1.3.0/ForeignTrade-Setup-1.3.0.exe",
+    "bytes":  35827724,
+    "version":  "1.3.0",
+    "publishedAt":  "2026-12-15T07:02:03Z",
+    "sha256":  "f56bd3269521d9fd9501f10f0af66650af659d38694cce4e383da70724d724bd",
     "highlights":  [
-                       "商业雷达员工（第四位在岗）：手动扫描 8 类 25 个公开来源，本轮报告逐条写明成功、失败与跳过",
-                       "资讯看盘全屏视图：所有类别同屏查看，一键切换中文译文 / 原文",
-                       "标题摘要自动译成中文；关键词同时匹配原文和译文，增删即时重算",
-                       "首页宣传片更新为四位员工、13 个岗位，全长约 39 秒",
-                       "合规审查、多语言客服、运营日报与员工中心保持可用",
-                       "rules\\ 规则语料（89 条）与 fixtures\\ 演示数据，可直接编辑"
+                       "外汇员工（第五位在岗）：点「生成今日外汇简报」时读取公开汇率（ECB 参考汇率，经 frankfurter.app），当天已抓过则复用缓存；抓不到沿用上一份并标明时间。读取 fixtures/forex/portfolio.json 里的外币账户余额、应收应付与到期日，确定性计算每个币种的净敞口、到期分桶和折算人民币金额。",
+                       "换汇成本与规则建议：用内置的 3 个示例渠道（点差 + 固定手续费）对比成本，标出到手最高的渠道；规则先触发目标汇率、到期、逾期、波动与大额敞口提醒，再由模型写简报。",
+                       "数字核对护栏：模型写的每个数字必须能追溯到输入或规则阈值，编造的数字丢弃并留告警；可确认并导出 Markdown 简报。",
+                       "首页宣传片更新：宣传片扩到五位在岗员工、13 个岗位，全长约 44 秒；片头、章节与字幕都从员工档案推导，官网与程序播放的是同一支片子。",
+                       "官网与演示片同步：官网员工名单、简历页与演示片加入外汇员工；启动动效里的岗位数、在岗数改成从员工档案读取，官网数字由 product.json 自动导出。演示片片头不再嵌入全局人数，新增员工不会让已发布演示片全部重编。"
                    ],
-    "bytes":  35773603,
-    "asset":  "ForeignTrade-Setup-1.2.0.exe",
+    "tag":  "v1.3.0",
+    "asset":  "ForeignTrade-Setup-1.3.0.exe",
     "requirements":  [
                          "Windows 10 / 11（64 位）",
                          "不需要管理员权限，装到当前用户目录",
