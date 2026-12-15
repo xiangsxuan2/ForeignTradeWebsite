@@ -1040,7 +1040,7 @@ function radarListItem(item, { showSummary = true } = {}) {
   ${showSummary && originalSummary ? `<p class="radar-summary radar-summary-original" data-kw-text>原文摘要：${esc(originalSummary)}</p>` : ''}
   <div class="radar-item-meta">
     <span>来源：${esc(source?.name ?? item.sourceId)}</span>
-    <span>类别：${esc(category?.name ?? item.categoryId)}</span>
+    <span class="radar-item-category">类别：${esc(category?.name ?? item.categoryId)}</span>
     <span>${esc(radarTimeLabel(item))}</span>
     <a href="${esc(item.url)}" rel="noopener">原文 ↗</a>
   </div>
@@ -1078,10 +1078,11 @@ function radarIndexPage() {
     return `<section class="radar-board-cat">
   <div class="radar-board-head">
     <h2><a href="${url(`/radar/${category.id}/`)}">${esc(category.name)}</a></h2>
-    <p>${items.length} 条 · <a href="${url(`/radar/${category.id}/`)}">查看全部 →</a></p>
+    <p>${items.length} 条</p>
   </div>
   ${items.length > 0
-    ? `<ul class="radar-rail" role="list" aria-label="${esc(category.name)}，共 ${items.length} 条，可横向滑动">${items.map((item) => radarListItem(item)).join('')}</ul>`
+    ? `<ul class="radar-board-list" role="list" aria-label="${esc(category.name)}最新条目">${items.map((item) => radarListItem(item)).join('')}</ul>
+  <a class="radar-board-more" href="${url(`/radar/${category.id}/`)}">查看全部 ${items.length} 条 →</a>`
     : '<p class="radar-empty">近 7 天暂无内容。</p>'}
 </section>`;
   }).join('\n');
@@ -1091,7 +1092,7 @@ function radarIndexPage() {
   <header class="radar-head">
     <p class="eyebrow">商业雷达</p>
     <h1>每天可扫的外贸商情</h1>
-    <p class="radar-lead">每天自动汇总最近 7 天的公开商情，所有类别直接展示；每个分类左右滑动看更多。标题与摘要都提供中文译文并保留原文，附来源与原文链接。</p>
+    <p class="radar-lead">每天自动汇总最近 7 天的公开商情，所有类别直接展示，每类前列最新 6 条标题，点击类别或「查看全部」看完整列表。标题与摘要都提供中文译文并保留原文，附来源与原文链接。</p>
     ${radarTimeMeta()}
   </header>
   ${radarKeywordPanel()}

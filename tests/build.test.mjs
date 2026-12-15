@@ -115,7 +115,8 @@ test('有效数据生成雷达页、sitemap、RSS 与 JSON-LD', (t) => {
   assert.match(index, /data-kw-form/);
   assert.match(index, /data-kw-hits/);
   assert.match(index, /class="radar-keywords"/);
-  assert.match(index, /class="radar-rail"/);
+  assert.match(index, /class="radar-board-list"/);
+  assert.match(index, /class="radar-board-more"/);
   assert.match(index, /data-kw-source/);
   assert.match(index, /src="\/ForeignTradeWebsite\/radar\.js" defer/);
   assert.ok(fs.existsSync(path.join(directory, 'dist', 'radar.js')));
@@ -197,6 +198,26 @@ test('旧数据没有 summaryZh 时仍可构建并退回原文摘要', (t) => {
   const index = read(directory, 'radar/index.html');
   assert.match(index, /A summary with &amp; and &lt;b&gt;tags&lt;\/b&gt;/);
   assert.doesNotMatch(index, /摘要含/);
+});
+
+test('总览每类只显示前 6 条，其余条目仍留在页面里供关键词匹配', (t) => {
+  const radar = fixture();
+  const extra = Array.from({ length: 7 }, (_, index) => ({
+    ...radar.items[0],
+    id: String(index + 2).padStart(16, '0'),
+    titleZh: `条目 ${index + 2}`,
+    url: `https://example.com/extra-${index + 2}`,
+  }));
+  radar.items.push(...extra);
+  radar.scanReport.itemsTotal = radar.items.length;
+  const directory = prepareSite(t, radar);
+  const run = runBuild(directory);
+  assert.equal(run.status, 0, run.stderr);
+
+  const index = read(directory, 'radar/index.html');
+  for (const item of extra) assert.match(index, new RegExp(`/radar/${item.id}\\.html`));
+  const css = read(directory, 'styles.css');
+  assert.match(css, /\.radar-board-list > \.radar-item:nth-child\(n \+ 7\)\s*\{\s*display: none;/);
 });
 
 test('契约错误或缺少数据时构建失败且不输出站点', (t) => {
