@@ -18,7 +18,7 @@ python -m http.server 8123 --directory dist   # 本地预览
 | `src/data/media.json` | 同上：每条演示片的时长、帧数、真实模型调用次数、脚本哈希、源码提交 |
 | `src/data/product.json` | 同上：官网首页的全局数字——岗位数、在岗数、语言数、条款数与规则语料版本 |
 | `src/data/release.json` | 主仓库的 `packaging/publish-release.ps1`：把安装包传到本仓库的 GitHub Release 后，回写版本、大小、SHA-256 与发布时间 |
-| `src/data/radar.json` | 主仓库 `.github/workflows/radar.yml` 每天运行 `ForeignTrade.Radar.Cli` 导出：商业雷达 7 天内条目、来源、类别与标题译文 |
+| `src/data/radar.json` | 主仓库 `.github/workflows/radar.yml` 每天运行 `ForeignTrade.Radar.Cli` 导出：商业雷达 7 天内条目、来源、类别与标题/摘要译文 |
 | `src/data/radar-state.json` | 同上：翻译接口当日用量与上一轮报告；只由流水线维护，站点构建不读取 |
 | `public/media/` | 同上：员工演示（真实界面逐帧录制）与首页宣传片（程序同一份绘制代码渲染）的 mp4 / webm / 封面 / 字幕 |
 | `public/app-icon.png` | 安装包 / 站点共用的应用图标 |
@@ -48,9 +48,9 @@ packaging\publish-release.ps1 -Version 1.0.0
 | `/employees/<id>.html` | 员工简历：名片、引言、演示片、实测数字、能力、交付物、红线、边界、旁白 |
 | `/changelog.html` | 演示更新记录（时间 / 脚本哈希 / 源码提交 / 规则语料版本） |
 | `/download/` | 下载页：最新版本、大小、SHA-256、安装三步、运行要求与随包内容 |
-| `/radar/` | 商业雷达总览：按类别分区、类内按时间倒序 |
+| `/radar/` | 商业雷达总览：所有类别直接展示、每类横向滑动、类内按时间倒序；关键词订阅（本机浏览器）与命中汇总 |
 | `/radar/<categoryId>/` | 商业雷达分类页 |
-| `/radar/<id>.html` | 雷达条详情：中文标题、原文标题、原文摘要、来源、类别、时间、原文链接、相关条目 |
+| `/radar/<id>.html` | 雷达条详情：中文标题、原文标题、中文摘要、原文摘要、来源、类别、时间、原文链接、相关条目 |
 | `/feed.xml` | 站点 RSS：只含当前雷达条目 |
 | `/sitemap.xml` | 全站页面 + 当前雷达页（已滚出 7 天的条目不收录） |
 | `/404.html` | 兜底页 |
@@ -59,7 +59,8 @@ packaging\publish-release.ps1 -Version 1.0.0
 
 `node build.mjs` 先校验 `src/data/radar.json` 契约（版本、字段、`id`、来源/类别引用、HTTPS 链接、UTC 时间），缺文件或不合法直接失败。官网只渲染，不维护来源、去重、翻译或 7 天裁剪规则。
 
-- 每条显示中文标题（`titleZh` 为 `null` 时显示原文标题并标「未翻译」）、原文摘要、来源、类别、时间与原文链接；详情页有原文标题与相关条目。
+- 每条显示中文标题与中文摘要（`titleZh`/`summaryZh` 缺失或为 `null` 时显示原文），并保留原文标题与原文摘要（有则显示）、来源、类别、时间与原文链接；详情页有原文标题、原文摘要与相关条目。
+- 总览页直接展示全部类别，每个类别内的条目横向滑动；点击订阅的关键词只存在浏览器 `localStorage`（`ft-radar-keywords-v1`），不上传、不需要账号。中文与英文关键词都参与匹配（一起匹配标题、摘要的原文与译文），命中词高亮，所有命中条目汇总在「关键词命中」区域；其余雷达页只做高亮。`src/radar.js` 随构建复制到 `dist/radar.js`。
 - 每页显示最后更新时间（北京时间）；一段内联 JS 在距 `generatedAt` 超过 24 小时时显示「数据可能未更新」；上一轮 0 个来源成功时静态显示「本轮未抓到新数据」。
 - 详情页带 `NewsArticle` + `BreadcrumbList` JSON-LD；`canonical`、`sitemap.xml`、`feed.xml` 使用站点绝对地址（默认 `https://xiangsxuan2.github.io`，可用 `SITE_URL` 覆盖）。
 - 契约错误会让构建失败，线上保持上一版；构建测试用夹具替换 `radar.json` 后运行，不访问网络。

@@ -29,6 +29,7 @@ function fixture(overrides = {}) {
         title: 'Solar tender & grid',
         titleZh: '太阳能招标 & 电网',
         summary: 'A summary with & and <b>tags</b>.',
+        summaryZh: '摘要含 & 和 <b>标签</b>。',
         url: 'https://example.com/a',
         publishedAt: '2026-12-14T08:00:00Z',
         firstSeenAt: '2026-12-14T08:00:00Z',
@@ -40,6 +41,7 @@ function fixture(overrides = {}) {
         title: 'Raw <script>alert(1)</script> title',
         titleZh: null,
         summary: '',
+        summaryZh: null,
         url: 'https://example.com/b',
         publishedAt: null,
         firstSeenAt: '2026-12-15T00:00:00Z',
@@ -51,6 +53,7 @@ function fixture(overrides = {}) {
         title: 'Oil price',
         titleZh: '油价',
         summary: 'Crude rises.',
+        summaryZh: '原油上涨。',
         url: 'https://example.com/c',
         publishedAt: '2026-12-13T08:00:00Z',
         firstSeenAt: '2026-12-13T08:00:00Z',
@@ -105,6 +108,17 @@ test('有效数据生成雷达页、sitemap、RSS 与 JSON-LD', (t) => {
   assert.match(index, /Raw &lt;script&gt;alert\(1\)&lt;\/script&gt; title/);
   assert.match(index, /未翻译/);
   assert.match(index, /A summary with &amp; and &lt;b&gt;tags&lt;\/b&gt;/);
+  assert.match(index, /摘要含 &amp; 和 &lt;b&gt;标签&lt;\/b&gt;。/);
+  assert.match(index, /原文摘要：A summary with &amp; and &lt;b&gt;tags&lt;\/b&gt;\./);
+  assert.match(index, /原文标题：Solar tender &amp; grid/);
+  assert.match(index, /data-radar-keywords/);
+  assert.match(index, /data-kw-form/);
+  assert.match(index, /data-kw-hits/);
+  assert.match(index, /class="radar-keywords"/);
+  assert.match(index, /class="radar-rail"/);
+  assert.match(index, /data-kw-source/);
+  assert.match(index, /src="\/ForeignTradeWebsite\/radar\.js" defer/);
+  assert.ok(fs.existsSync(path.join(directory, 'dist', 'radar.js')));
   assert.match(index, /href="\/ForeignTradeWebsite\/radar\/0123456789abcdef\.html"/);
   assert.match(index, /data-generated-at="2026-12-15T00:00:00Z"/);
   assert.match(index, /id="radar-stale"/);
@@ -112,12 +126,14 @@ test('有效数据生成雷达页、sitemap、RSS 与 JSON-LD', (t) => {
 
   const detail = read(directory, 'radar/0123456789abcdef.html');
   assert.match(detail, /<link rel="canonical" href="https:\/\/example\.test\/ForeignTradeWebsite\/radar\/0123456789abcdef\.html" \/>/);
-  assert.match(detail, /<h1>太阳能招标 &amp; 电网<\/h1>/);
+  assert.match(detail, /<h1 data-kw-text>太阳能招标 &amp; 电网<\/h1>/);
   assert.match(detail, /原文标题：Solar tender &amp; grid/);
   assert.match(detail, /"@type":"NewsArticle"/);
   assert.match(detail, /"@type":"BreadcrumbList"/);
   assert.match(detail, /"isBasedOn":"https:\/\/example\.com\/a"/);
-  assert.match(detail, /A summary with &amp; and &lt;b&gt;tags&lt;\/b&gt;/);
+  assert.match(detail, /摘要含 &amp; 和 &lt;b&gt;标签&lt;\/b&gt;。/);
+  assert.match(detail, /原文摘要：A summary with &amp; and &lt;b&gt;tags&lt;\/b&gt;\./);
+  assert.match(detail, /data-kw-text/);
   assert.doesNotMatch(detail, /<script>alert\(1\)/);
 
   const untranslated = read(directory, 'radar/fedcba9876543210.html');
@@ -139,6 +155,7 @@ test('有效数据生成雷达页、sitemap、RSS 与 JSON-LD', (t) => {
   const rss = read(directory, 'feed.xml');
   assert.match(rss, /<link>https:\/\/example\.test\/ForeignTradeWebsite\/radar\/0123456789abcdef\.html<\/link>/);
   assert.match(rss, /<source url="https:\/\/ted\.europa\.eu\/">TED 欧盟公共采购公告<\/source>/);
+  assert.match(rss, /摘要含 &amp; 和 &lt;b&gt;标签&lt;\/b&gt;。/);
   assert.match(rss, /Raw &lt;script&gt;alert\(1\)&lt;\/script&gt; title（未翻译）/);
   assert.doesNotMatch(rss, /\/employees\//);
 });
@@ -170,6 +187,18 @@ test('BASE_PATH 为空时雷达链接与 canonical 仍指向站点根', (t) => {
   assert.match(index, /rel="canonical" href="https:\/\/example\.test\/radar\/"/);
 });
 
+test('旧数据没有 summaryZh 时仍可构建并退回原文摘要', (t) => {
+  const radar = fixture();
+  for (const item of radar.items) delete item.summaryZh;
+  const directory = prepareSite(t, radar);
+  const run = runBuild(directory);
+  assert.equal(run.status, 0, run.stderr);
+
+  const index = read(directory, 'radar/index.html');
+  assert.match(index, /A summary with &amp; and &lt;b&gt;tags&lt;\/b&gt;/);
+  assert.doesNotMatch(index, /摘要含/);
+});
+
 test('契约错误或缺少数据时构建失败且不输出站点', (t) => {
   const cases = [
     ['缺少 radar.json', undefined, /缺少 .*radar\.json/],
@@ -177,6 +206,9 @@ test('契约错误或缺少数据时构建失败且不输出站点', (t) => {
     ['缺少 titleZh', (() => { const data = fixture(); delete data.items[0].titleZh; return data; })(), /titleZh/],
     ['id 格式错误', (() => { const data = fixture(); data.items[0].id = 'xyz'; return data; })(), /id 必须是 16 位小写十六进制/],
     ['itemsTotal 不一致', (() => { const data = fixture(); data.scanReport.itemsTotal = 99; return data; })(), /itemsTotal 与 items 数量不一致/],
+    ['summaryZh 为空', (() => { const data = fixture(); data.items[0].summaryZh = ''; return data; })(), /summaryZh/],
+    ['summaryZh 类型错误', (() => { const data = fixture(); data.items[0].summaryZh = 123; return data; })(), /summaryZh/],
+    ['summaryZh 过长', (() => { const data = fixture(); data.items[0].summaryZh = '长'.repeat(601); return data; })(), /summaryZh/],
   ];
 
   for (const [name, radar, pattern] of cases) {

@@ -188,6 +188,10 @@ function validateRadar(data) {
     if (typeof item.summary !== 'string' || item.summary.length > 600) {
       errors.push(`${label}.summary 必须是字符串且不超过 600 字符`);
     }
+    if (item.summaryZh !== undefined && item.summaryZh !== null &&
+        (typeof item.summaryZh !== 'string' || item.summaryZh.trim().length === 0 || item.summaryZh.length > 600)) {
+      errors.push(`${label}.summaryZh 只能为 null 或不超过 600 字符的非空字符串`);
+    }
     if (!isHttpsUrl(item.url)) errors.push(`${label}.url 必须是 HTTPS 地址`);
     if (item.publishedAt !== null && !isUtcTime(item.publishedAt)) {
       errors.push(`${label}.publishedAt 必须是 UTC ISO 时间或 null`);
@@ -960,6 +964,20 @@ function radarDisplayTitle(item) {
   return item.titleZh ?? item.title;
 }
 
+function radarDisplaySummary(item) {
+  return item.summaryZh ?? item.summary;
+}
+
+function radarOriginalTitle(item) {
+  return item.titleZh !== null && item.titleZh !== item.title ? item.title : '';
+}
+
+function radarOriginalSummary(item) {
+  return item.summaryZh !== undefined && item.summaryZh !== null && item.summaryZh !== item.summary
+    ? item.summary
+    : '';
+}
+
 function radarTimeLabel(item) {
   const time = beijingTime(item.publishedAt ?? item.firstSeenAt);
   return item.publishedAt ? `发布：${time}` : `首次发现：${time}`;
@@ -1004,16 +1022,22 @@ function radarPage({ title, description, canonical, jsonLd = '', body }) {
     active: 'radar',
     canonical,
     jsonLd,
-    body: `${radarBanners()}${body}${radarStaleScript}`,
+    body: `${radarBanners()}${body}${radarStaleScript}<script src="${url('/radar.js')}" defer></script>`,
   });
 }
 
 function radarListItem(item, { showSummary = true } = {}) {
   const source = radarSources.get(item.sourceId);
   const category = radarCategories.get(item.categoryId);
-  return `<li class="radar-item">
-  <h3 class="radar-item-title"><a href="${url(`/radar/${item.id}.html`)}">${esc(radarDisplayTitle(item))}</a>${item.titleZh === null ? ' <span class="badge untranslated">未翻译</span>' : ''}</h3>
-  ${showSummary && item.summary ? `<p class="radar-summary">${esc(item.summary)}</p>` : ''}
+  const title = radarDisplayTitle(item);
+  const summary = radarDisplaySummary(item);
+  const originalTitle = radarOriginalTitle(item);
+  const originalSummary = showSummary ? radarOriginalSummary(item) : '';
+  return `<li class="radar-item" data-kw-source>
+  <h3 class="radar-item-title"><a href="${url(`/radar/${item.id}.html`)}" data-kw-text>${esc(title)}</a>${item.titleZh === null ? ' <span class="badge untranslated">未翻译</span>' : ''}</h3>
+  ${originalTitle ? `<p class="radar-original-title" data-kw-text>原文标题：${esc(originalTitle)}</p>` : ''}
+  ${showSummary && summary ? `<p class="radar-summary" data-kw-text>${esc(summary)}</p>` : ''}
+  ${showSummary && originalSummary ? `<p class="radar-summary radar-summary-original" data-kw-text>原文摘要：${esc(originalSummary)}</p>` : ''}
   <div class="radar-item-meta">
     <span>来源：${esc(source?.name ?? item.sourceId)}</span>
     <span>类别：${esc(category?.name ?? item.categoryId)}</span>
@@ -1023,15 +1047,42 @@ function radarListItem(item, { showSummary = true } = {}) {
 </li>`;
 }
 
-function radarIndexPage() {
-  const sections = radar.categories.map((category) => {
-    const items = radarItemsByCategory.get(category.id) ?? [];
-    return `<section class="radar-section">
-  <div class="section-head">
-    <h2><a href="${url(`/radar/${category.id}/`)}">${esc(category.name)}</a></h2>
-    <p><a href="${url(`/radar/${category.id}/`)}">${items.length} 条 · 查看分类 →</a></p>
+function radarKeywordPanel() {
+  return `<section class="radar-keywords" data-radar-keywords aria-labelledby="radar-keywords-title">
+  <div class="radar-keywords-head">
+    <h2 id="radar-keywords-title">关键词订阅</h2>
+    <p class="radar-keywords-note">只保存在这台设备的浏览器里，不上传、不需要账号、不跨设备同步。中文或英文都可以订阅；命中的词会在标题和摘要里高亮，所有命中条目汇总在下面的区域。</p>
   </div>
-  ${items.length > 0 ? `<ul class="radar-list">${items.map((item) => radarListItem(item)).join('')}</ul>` : '<p class="radar-empty">近 7 天暂无内容。</p>'}
+  <form class="radar-keyword-form" data-kw-form>
+    <label class="sr-only" for="radar-kw-input">添加关键词</label>
+    <input id="radar-kw-input" name="keyword" type="text" maxlength="50" autocomplete="off" placeholder="输入中文或英文关键词，例如 太阳能 / solar" data-kw-input />
+    <button class="btn primary" type="submit">订阅</button>
+  </form>
+  <p class="radar-keyword-status" data-kw-status role="status" aria-live="polite"></p>
+  <div class="radar-keyword-chips" data-kw-chips></div>
+  <noscript><p class="radar-empty">关键词订阅需要启用 JavaScript；订阅只保存在本机浏览器，不会上传。</p></noscript>
+  <div class="radar-keyword-hits" data-kw-hits hidden>
+    <div class="section-head">
+      <h2>关键词命中</h2>
+      <p data-kw-hit-count></p>
+    </div>
+    <ul class="radar-list radar-hits" data-kw-list></ul>
+    <p class="radar-empty" data-kw-empty hidden>当前订阅的关键词没有命中条目。</p>
+  </div>
+</section>`;
+}
+
+function radarIndexPage() {
+  const board = radar.categories.map((category) => {
+    const items = radarItemsByCategory.get(category.id) ?? [];
+    return `<section class="radar-board-cat">
+  <div class="radar-board-head">
+    <h2><a href="${url(`/radar/${category.id}/`)}">${esc(category.name)}</a></h2>
+    <p>${items.length} 条 · <a href="${url(`/radar/${category.id}/`)}">查看全部 →</a></p>
+  </div>
+  ${items.length > 0
+    ? `<ul class="radar-rail" role="list" aria-label="${esc(category.name)}，共 ${items.length} 条，可横向滑动">${items.map((item) => radarListItem(item)).join('')}</ul>`
+    : '<p class="radar-empty">近 7 天暂无内容。</p>'}
 </section>`;
   }).join('\n');
 
@@ -1040,10 +1091,11 @@ function radarIndexPage() {
   <header class="radar-head">
     <p class="eyebrow">商业雷达</p>
     <h1>每天可扫的外贸商情</h1>
-    <p class="radar-lead">每天自动汇总最近 7 天的公开商情，按类别分区，附中文标题、原文摘要、来源与原文链接。</p>
+    <p class="radar-lead">每天自动汇总最近 7 天的公开商情，所有类别直接展示；每个分类左右滑动看更多。标题与摘要都提供中文译文并保留原文，附来源与原文链接。</p>
     ${radarTimeMeta()}
   </header>
-  ${sections}
+  ${radarKeywordPanel()}
+  <div class="radar-board">${board}</div>
 </div>`;
 
   return radarPage({
@@ -1079,13 +1131,17 @@ function radarDetailPage(item) {
   const source = radarSources.get(item.sourceId);
   const category = radarCategories.get(item.categoryId);
   const displayTitle = radarDisplayTitle(item);
+  const displaySummary = radarDisplaySummary(item);
   const canonical = absoluteUrl(`/radar/${item.id}.html`);
   const related = (radarItemsByCategory.get(item.categoryId) ?? [])
     .filter((other) => other.id !== item.id)
     .slice(0, 5);
-  const description = clipText(item.summary || displayTitle, 160);
-  const originalTitle = item.titleZh !== null && item.titleZh !== item.title
-    ? `<p class="radar-original">原文标题：${esc(item.title)}</p>`
+  const description = clipText(displaySummary || displayTitle, 160);
+  const originalTitle = radarOriginalTitle(item)
+    ? `<p class="radar-original" data-kw-text>原文标题：${esc(item.title)}</p>`
+    : '';
+  const originalSummary = radarOriginalSummary(item)
+    ? `<p class="radar-summary-full radar-summary-original" data-kw-text>原文摘要：${esc(item.summary)}</p>`
     : '';
   const relatedBlock = related.length > 0
     ? `<section class="radar-related"><h2>相关条目</h2><ul class="radar-list">${related.map((other) => radarListItem(other, { showSummary: false })).join('')}</ul></section>`
@@ -1127,12 +1183,13 @@ function radarDetailPage(item) {
   <article class="radar-article">
     <header class="radar-head">
       <p class="eyebrow">商业雷达</p>
-      <h1>${esc(displayTitle)}</h1>
+      <h1 data-kw-text>${esc(displayTitle)}</h1>
       ${item.titleZh === null ? '<p class="radar-untranslated">未翻译：当前显示的是原文标题。</p>' : ''}
       ${originalTitle}
       ${radarTimeMeta()}
     </header>
-    ${item.summary ? `<p class="radar-summary-full">${esc(item.summary)}</p>` : ''}
+    ${displaySummary ? `<p class="radar-summary-full" data-kw-text>${esc(displaySummary)}</p>` : ''}
+    ${originalSummary}
     <dl class="radar-facts">
       <div><dt>来源</dt><dd>${source ? `<a href="${esc(source.siteUrl)}" rel="noopener">${esc(source.name)}</a>` : esc(item.sourceId)}</dd></div>
       <div><dt>类别</dt><dd><a href="${url(`/radar/${category.id}/`)}">${esc(category.name)}</a></dd></div>
@@ -1185,7 +1242,7 @@ function radarFeedXml() {
     const link = absoluteUrl(`/radar/${item.id}.html`);
     const title = `${radarDisplayTitle(item)}${item.titleZh === null ? '（未翻译）' : ''}`;
     const description = [
-      item.summary,
+      radarDisplaySummary(item),
       `来源：${source?.name ?? item.sourceId}`,
       item.publishedAt ? '' : '时间为首次发现时间',
     ].filter(Boolean).join('\n');
@@ -1235,6 +1292,7 @@ write('sitemap.xml', sitemapXml());
 write('feed.xml', radarFeedXml());
 
 fs.copyFileSync(path.join(src, 'styles.css'), path.join(dist, 'styles.css'));
+fs.copyFileSync(path.join(src, 'radar.js'), path.join(dist, 'radar.js'));
 
 if (fs.existsSync(publicDir)) {
   fs.cpSync(publicDir, dist, { recursive: true });
